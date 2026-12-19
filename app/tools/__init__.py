@@ -1,7 +1,19 @@
-"""Your agent's tools (Days 6-7). Add each new tool to TOOLS."""
-from app.tools.example_tool import lookup_record, send_message
 
-TOOLS = [lookup_record, send_message]
+"""Food Menu and Feedback Agent tools."""
 
-# Tools that change something in the real world need a human "yes" first (Day 11).
-NEEDS_APPROVAL = {"send_message"}
+from app.tools.example_tool import (
+    get_menu,
+    submit_feedback,
+    get_feedback_summary
+)
+
+TOOLS = [
+    get_menu,
+    submit_feedback,
+    get_feedback_summary
+]
+
+# Actions that modify data require human approval.
+NEEDS_APPROVAL = {
+    "submit_feedback"
+}
