@@ -21,7 +21,7 @@ def _read_csv(file_path: Path) -> list[dict]:
     """Read records from a CSV file."""
     if not file_path.exists():
         raise FileNotFoundError(
-            f"Data file not found: {file_path.name}"
+            f"Data file not found: {file_path}"
         )
 
     with file_path.open(
@@ -35,7 +35,7 @@ def _valid_date(value: str) -> bool:
     try:
         datetime.strptime(value, "%Y-%m-%d")
         return True
-    except ValueError:
+    except (ValueError, TypeError):
         return False
 
 
@@ -52,10 +52,11 @@ def get_menu(menu_date: str, meal_type: str = "") -> str:
 
     matching_menus = [
         menu for menu in menus
-        if menu["menu_date"] == menu_date
+        if menu.get("menu_date", "").strip() == menu_date.strip()
         and (
             not meal_type
-            or menu["meal_type"].lower() == meal_type.strip().lower()
+            or menu.get("meal_type", "").strip().lower()
+            == meal_type.strip().lower()
         )
     ]
 
@@ -63,7 +64,8 @@ def get_menu(menu_date: str, meal_type: str = "") -> str:
         return f"No menu found for {menu_date}."
 
     food_lookup = {
-        item["id"]: item for item in food_items
+        item["id"].strip(): item
+        for item in food_items
     }
 
     results = []
@@ -72,13 +74,18 @@ def get_menu(menu_date: str, meal_type: str = "") -> str:
         items = []
 
         for item in menu_items:
-            if item["daily_menu_id"] == menu["id"]:
-                food = food_lookup.get(item["food_item_id"])
+            if (
+                item.get("daily_menu_id", "").strip()
+                == menu.get("id", "").strip()
+            ):
+                food = food_lookup.get(
+                    item.get("food_item_id", "").strip()
+                )
 
                 if food:
                     items.append({
-                        "food_name": food["food_name"],
-                        "is_vegetarian": food["is_vegetarian"]
+                        "food_name": food.get("food_name", ""),
+                        "is_vegetarian": food.get("is_vegetarian", "")
                     })
 
         results.append({
@@ -102,10 +109,10 @@ def submit_feedback(
 ) -> str:
     """Save resident food feedback. Requires human approval."""
 
-    if not 1 <= rating <= 5:
-        return "Invalid rating. Rating must be between 1 and 5."
+    if not isinstance(rating, int) or not 1 <= rating <= 5:
+        return "Invalid rating. Rating must be an integer between 1 and 5."
 
-    if not comment.strip():
+    if not comment or not comment.strip():
         return "Feedback comment cannot be empty."
 
     residents = _read_csv(RESIDENTS_FILE)
@@ -113,21 +120,30 @@ def submit_feedback(
     feedback = _read_csv(FEEDBACK_FILE)
 
     resident = next(
-        (r for r in residents if r["id"] == resident_id),
+        (
+            r for r in residents
+            if r.get("id", "").strip() == resident_id.strip()
+        ),
         None
     )
 
-    if not resident or resident["status"].lower() != "active":
+    if (
+        not resident
+        or resident.get("status", "").strip().lower() != "active"
+    ):
         return "Resident not found or inactive. Feedback not saved."
 
-    if not any(m["id"] == daily_menu_id for m in menus):
+    if not any(
+        m.get("id", "").strip() == daily_menu_id.strip()
+        for m in menus
+    ):
         return "Invalid menu ID. Feedback not saved."
 
     # Generate the next feedback ID.
     existing_numbers = [
         int(row["id"][2:])
         for row in feedback
-        if row["id"].startswith("FB")
+        if row.get("id", "").startswith("FB")
         and row["id"][2:].isdigit()
     ]
 
@@ -136,8 +152,8 @@ def submit_feedback(
 
     feedback_record = {
         "id": feedback_id,
-        "resident_id": resident_id,
-        "daily_menu_id": daily_menu_id,
+        "resident_id": resident_id.strip(),
+        "daily_menu_id": daily_menu_id.strip(),
         "rating": rating,
         "comment": comment.strip(),
         "feedback_date": date.today().isoformat()
@@ -163,7 +179,7 @@ def submit_feedback(
     return json.dumps({
         "message": "Feedback submitted successfully.",
         "feedback_id": feedback_id,
-        "resident_id": resident_id,
+        "resident_id": resident_id.strip(),
         "rating": rating
     })
 
@@ -187,18 +203,21 @@ def get_feedback_summary(
     menus = _read_csv(MENUS_FILE)
 
     menu_lookup = {
-        menu["id"]: menu for menu in menus
+        menu["id"].strip(): menu
+        for menu in menus
     }
 
     filtered = []
 
     for record in feedback:
-        menu = menu_lookup.get(record["daily_menu_id"])
+        menu = menu_lookup.get(
+            record.get("daily_menu_id", "").strip()
+        )
 
         if not menu:
             continue
 
-        feedback_date = record["feedback_date"]
+        feedback_date = record.get("feedback_date", "").strip()
 
         if start_date and feedback_date < start_date:
             continue
@@ -208,7 +227,8 @@ def get_feedback_summary(
 
         if (
             meal_type
-            and menu["meal_type"].lower() != meal_type.strip().lower()
+            and menu.get("meal_type", "").strip().lower()
+            != meal_type.strip().lower()
         ):
             continue
 
