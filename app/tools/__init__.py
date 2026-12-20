@@ -1,19 +1,17 @@
 
-"""Food Menu and Feedback Agent tools."""
+"""Tools registered with the Food Menu Agent."""
 
-from app.tools.example_tool import (
-    get_menu,
-    submit_feedback,
-    get_feedback_summary
-)
+from app.tools.example_tool import lookup_record, send_message
+from app.tools.database_lookup import lookup_menu, lookup_feedback
+from app.tools.search import search_food
 
 TOOLS = [
-    get_menu,
-    submit_feedback,
-    get_feedback_summary
+    lookup_record,
+    lookup_menu,
+    lookup_feedback,
+    search_food,
+    send_message,
 ]
 
-# Actions that modify data require human approval.
-NEEDS_APPROVAL = {
-    "submit_feedback"
-}
+# Tools requiring human approval before execution.
+NEEDS_APPROVAL = {"send_message"}

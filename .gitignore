@@ -19,4 +19,3 @@ venv/
 # Local output
 evals/report.md
 *.log
-.Foodmenu/

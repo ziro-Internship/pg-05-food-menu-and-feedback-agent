@@ -11,7 +11,7 @@ Faker.seed(42)
 random.seed(42)
 
 # Create Data folder
-DATA_DIR = Path("data")
+DATA_DIR = Path("Data")
 DATA_DIR.mkdir(exist_ok=True)
 
 print("Starting synthetic data generation...")
