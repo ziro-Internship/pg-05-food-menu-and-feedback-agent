@@ -1,0 +1,501 @@
+id,resident_id,daily_menu_id,rating,comment,feedback_date
+FB0001,R0030,M0022,3,Dinner needs improvement.,2026-12-21
+FB0002,R0045,M0050,1,Dinner needs improvement.,2026-12-30
+FB0003,R0031,M0071,4,Please reduce the amount of oil.,2027-01-06
+FB0004,R0008,M0007,2,The quantity was good.,2026-12-16
+FB0005,R0001,M0077,4,The quantity was good.,2027-01-08
+FB0006,R0045,M0059,2,Breakfast was good today.,2027-01-02
+FB0007,R0010,M0064,3,Lunch was tasty and healthy.,2027-01-04
+FB0008,R0008,M0013,3,The portion size was not enough.,2026-12-18
+FB0009,R0021,M0067,4,Breakfast was good today.,2027-01-05
+FB0010,R0050,M0029,2,The food was delicious.,2026-12-23
+FB0011,R0026,M0073,5,The taste was average.,2027-01-07
+FB0012,R0013,M0078,4,Please improve the taste.,2027-01-08
+FB0013,R0035,M0004,5,Lunch was tasty and healthy.,2026-12-15
+FB0014,R0007,M0060,2,Please reduce the amount of oil.,2027-01-02
+FB0015,R0024,M0070,3,The portion size was not enough.,2027-01-06
+FB0016,R0037,M0004,3,Lunch was tasty and healthy.,2026-12-15
+FB0017,R0028,M0067,3,Food was very tasty and fresh.,2027-01-05
+FB0018,R0016,M0033,3,Please include more vegetables.,2026-12-24
+FB0019,R0043,M0062,5,Please provide more variety.,2027-01-03
+FB0020,R0030,M0043,4,The taste was average.,2026-12-28
+FB0021,R0001,M0065,4,Dinner needs improvement.,2027-01-04
+FB0022,R0030,M0017,4,Good food and excellent service.,2026-12-19
+FB0023,R0011,M0009,3,Dinner needs improvement.,2026-12-16
+FB0024,R0014,M0009,5,The meal was repetitive.,2026-12-16
+FB0025,R0026,M0067,4,The food was too salty.,2027-01-05
+FB0026,R0012,M0022,2,The food was not fresh.,2026-12-21
+FB0027,R0011,M0037,5,The meal was repetitive.,2026-12-26
+FB0028,R0016,M0014,2,The portion size was not enough.,2026-12-18
+FB0029,R0027,M0048,1,The food was too salty.,2026-12-29
+FB0030,R0028,M0041,4,The meal was repetitive.,2026-12-27
+FB0031,R0021,M0046,4,The taste was average.,2026-12-29
+FB0032,R0034,M0037,4,The food was too spicy.,2026-12-26
+FB0033,R0020,M0072,2,Lunch was tasty and healthy.,2027-01-06
+FB0034,R0026,M0063,5,The food was too salty.,2027-01-03
+FB0035,R0050,M0025,1,The food was delicious.,2026-12-22
+FB0036,R0048,M0055,1,Lunch was tasty and healthy.,2027-01-01
+FB0037,R0025,M0042,4,Food was very tasty and fresh.,2026-12-27
+FB0038,R0005,M0081,2,The portion size was not enough.,2027-01-09
+FB0039,R0010,M0001,2,Please reduce the amount of oil.,2026-12-14
+FB0040,R0042,M0026,4,I enjoyed today's meal.,2026-12-22
+FB0041,R0027,M0083,3,The food was properly cooked.,2027-01-10
+FB0042,R0005,M0026,4,Please reduce the amount of oil.,2026-12-22
+FB0043,R0001,M0030,3,Dinner needs improvement.,2026-12-23
+FB0044,R0033,M0045,4,The food was too salty.,2026-12-28
+FB0045,R0013,M0064,4,Dinner needs improvement.,2027-01-04
+FB0046,R0026,M0046,1,The food was properly cooked.,2026-12-29
+FB0047,R0016,M0064,1,The food was not fresh.,2027-01-04
+FB0048,R0044,M0008,3,The food was not fresh.,2026-12-16
+FB0049,R0042,M0060,1,The portion size was not enough.,2027-01-02
+FB0050,R0001,M0080,1,The quantity was good.,2027-01-09
+FB0051,R0011,M0077,4,The food quality was excellent.,2027-01-08
+FB0052,R0008,M0029,3,Food was very tasty and fresh.,2026-12-23
+FB0053,R0015,M0046,1,The food was too salty.,2026-12-29
+FB0054,R0004,M0044,1,Please include more vegetables.,2026-12-28
+FB0055,R0037,M0001,3,Good food and excellent service.,2026-12-14
+FB0056,R0015,M0038,4,The taste was average.,2026-12-26
+FB0057,R0042,M0077,2,Lunch was tasty and healthy.,2027-01-08
+FB0058,R0013,M0037,4,Please provide more variety.,2026-12-26
+FB0059,R0005,M0007,2,The food quality was excellent.,2026-12-16
+FB0060,R0031,M0006,2,Please reduce the amount of oil.,2026-12-15
+FB0061,R0036,M0048,5,The meal was repetitive.,2026-12-29
+FB0062,R0004,M0075,5,The food was not fresh.,2027-01-07
+FB0063,R0035,M0076,4,Please provide more variety.,2027-01-08
+FB0064,R0021,M0041,2,The food was not fresh.,2026-12-27
+FB0065,R0025,M0029,4,I enjoyed today's meal.,2026-12-23
+FB0066,R0011,M0003,4,I enjoyed today's meal.,2026-12-14
+FB0067,R0035,M0042,1,The food was delicious.,2026-12-27
+FB0068,R0040,M0054,3,Dinner needs improvement.,2026-12-31
+FB0069,R0016,M0007,2,Please reduce the amount of oil.,2026-12-16
+FB0070,R0024,M0008,4,Good food and excellent service.,2026-12-16
+FB0071,R0016,M0072,5,Please include more vegetables.,2027-01-06
+FB0072,R0018,M0023,4,I enjoyed today's meal.,2026-12-21
+FB0073,R0041,M0018,4,Please include more vegetables.,2026-12-19
+FB0074,R0003,M0036,2,The meal was repetitive.,2026-12-25
+FB0075,R0018,M0042,4,The quantity was good.,2026-12-27
+FB0076,R0033,M0034,2,The meal was repetitive.,2026-12-25
+FB0077,R0041,M0013,5,Good food and excellent service.,2026-12-18
+FB0078,R0025,M0017,5,Please include more vegetables.,2026-12-19
+FB0079,R0027,M0002,3,Food was very tasty and fresh.,2026-12-14
+FB0080,R0016,M0045,4,I enjoyed today's meal.,2026-12-28
+FB0081,R0011,M0046,1,Please provide more variety.,2026-12-29
+FB0082,R0038,M0026,1,The food was properly cooked.,2026-12-22
+FB0083,R0004,M0066,4,Please include more vegetables.,2027-01-04
+FB0084,R0046,M0076,2,The food was properly cooked.,2027-01-08
+FB0085,R0022,M0059,3,The food was not fresh.,2027-01-02
+FB0086,R0020,M0039,2,The food was properly cooked.,2026-12-26
+FB0087,R0045,M0075,3,The taste was average.,2027-01-07
+FB0088,R0035,M0009,1,The food was too spicy.,2026-12-16
+FB0089,R0030,M0065,3,The food was delicious.,2027-01-04
+FB0090,R0023,M0017,1,Please provide more variety.,2026-12-19
+FB0091,R0022,M0063,3,The taste was average.,2027-01-03
+FB0092,R0003,M0026,1,Please include more vegetables.,2026-12-22
+FB0093,R0019,M0071,3,The portion size was not enough.,2027-01-06
+FB0094,R0039,M0073,2,Please improve the taste.,2027-01-07
+FB0095,R0033,M0002,2,Dinner needs improvement.,2026-12-14
+FB0096,R0028,M0015,3,Lunch was tasty and healthy.,2026-12-18
+FB0097,R0007,M0065,5,I enjoyed today's meal.,2027-01-04
+FB0098,R0028,M0019,2,I enjoyed today's meal.,2026-12-20
+FB0099,R0035,M0021,4,Please include more vegetables.,2026-12-20
+FB0100,R0050,M0058,3,The quantity was good.,2027-01-02
+FB0101,R0039,M0083,4,Please reduce the amount of oil.,2027-01-10
+FB0102,R0033,M0025,2,The food was not fresh.,2026-12-22
+FB0103,R0003,M0059,4,Dinner needs improvement.,2027-01-02
+FB0104,R0012,M0021,3,Please reduce the amount of oil.,2026-12-20
+FB0105,R0026,M0040,4,Food was very tasty and fresh.,2026-12-27
+FB0106,R0018,M0035,3,Dinner needs improvement.,2026-12-25
+FB0107,R0026,M0075,1,The food was delicious.,2027-01-07
+FB0108,R0004,M0062,3,I enjoyed today's meal.,2027-01-03
+FB0109,R0011,M0049,5,The meal was repetitive.,2026-12-30
+FB0110,R0043,M0032,3,The quantity was good.,2026-12-24
+FB0111,R0034,M0060,2,Breakfast was good today.,2027-01-02
+FB0112,R0031,M0050,1,The food was properly cooked.,2026-12-30
+FB0113,R0043,M0047,5,The food was too salty.,2026-12-29
+FB0114,R0050,M0074,5,The food was not fresh.,2027-01-07
+FB0115,R0012,M0024,1,The food was delicious.,2026-12-21
+FB0116,R0038,M0048,3,The portion size was not enough.,2026-12-29
+FB0117,R0019,M0046,1,The taste was average.,2026-12-29
+FB0118,R0025,M0071,1,The food was too spicy.,2027-01-06
+FB0119,R0005,M0028,3,Breakfast was good today.,2026-12-23
+FB0120,R0043,M0045,1,The quantity was good.,2026-12-28
+FB0121,R0001,M0014,2,Dinner needs improvement.,2026-12-18
+FB0122,R0020,M0019,2,The meal was repetitive.,2026-12-20
+FB0123,R0036,M0044,4,Good food and excellent service.,2026-12-28
+FB0124,R0043,M0006,5,The portion size was not enough.,2026-12-15
+FB0125,R0007,M0070,5,The taste was average.,2027-01-06
+FB0126,R0033,M0017,4,The quantity was good.,2026-12-19
+FB0127,R0031,M0052,4,The food was properly cooked.,2026-12-31
+FB0128,R0013,M0013,4,I enjoyed today's meal.,2026-12-18
+FB0129,R0030,M0025,1,Good food and excellent service.,2026-12-22
+FB0130,R0050,M0039,2,The food was delicious.,2026-12-26
+FB0131,R0031,M0014,4,The food was not fresh.,2026-12-18
+FB0132,R0040,M0070,3,The quantity was good.,2027-01-06
+FB0133,R0032,M0069,3,Dinner needs improvement.,2027-01-05
+FB0134,R0040,M0021,3,The food was too spicy.,2026-12-20
+FB0135,R0029,M0071,4,I enjoyed today's meal.,2027-01-06
+FB0136,R0013,M0035,2,The quantity was good.,2026-12-25
+FB0137,R0019,M0060,4,Please reduce the amount of oil.,2027-01-02
+FB0138,R0042,M0001,2,The food was properly cooked.,2026-12-14
+FB0139,R0037,M0082,1,The food was too spicy.,2027-01-10
+FB0140,R0017,M0082,3,The food was not fresh.,2027-01-10
+FB0141,R0030,M0030,2,Please provide more variety.,2026-12-23
+FB0142,R0040,M0051,2,Please reduce the amount of oil.,2026-12-30
+FB0143,R0001,M0004,5,Please improve the taste.,2026-12-15
+FB0144,R0030,M0054,5,Please improve the taste.,2026-12-31
+FB0145,R0028,M0083,2,The food was too salty.,2027-01-10
+FB0146,R0021,M0042,2,The food was properly cooked.,2026-12-27
+FB0147,R0042,M0078,1,I enjoyed today's meal.,2027-01-08
+FB0148,R0032,M0036,2,The taste was average.,2026-12-25
+FB0149,R0046,M0030,5,I enjoyed today's meal.,2026-12-23
+FB0150,R0044,M0011,2,The quantity was good.,2026-12-17
+FB0151,R0021,M0071,1,The taste was average.,2027-01-06
+FB0152,R0050,M0072,1,Good food and excellent service.,2027-01-06
+FB0153,R0047,M0013,2,Please provide more variety.,2026-12-18
+FB0154,R0017,M0047,3,Food was very tasty and fresh.,2026-12-29
+FB0155,R0009,M0023,2,I enjoyed today's meal.,2026-12-21
+FB0156,R0028,M0057,1,The taste was average.,2027-01-01
+FB0157,R0033,M0058,4,Lunch was tasty and healthy.,2027-01-02
+FB0158,R0010,M0010,1,Please reduce the amount of oil.,2026-12-17
+FB0159,R0023,M0077,4,The food was delicious.,2027-01-08
+FB0160,R0031,M0023,3,Lunch was tasty and healthy.,2026-12-21
+FB0161,R0022,M0077,5,The quantity was good.,2027-01-08
+FB0162,R0020,M0036,4,Lunch was tasty and healthy.,2026-12-25
+FB0163,R0015,M0032,2,The food was properly cooked.,2026-12-24
+FB0164,R0003,M0033,1,Lunch was tasty and healthy.,2026-12-24
+FB0165,R0005,M0043,3,The food was delicious.,2026-12-28
+FB0166,R0024,M0074,1,The food was too spicy.,2027-01-07
+FB0167,R0047,M0029,4,The meal was repetitive.,2026-12-23
+FB0168,R0008,M0009,4,The quantity was good.,2026-12-16
+FB0169,R0045,M0035,4,The food was delicious.,2026-12-25
+FB0170,R0041,M0036,1,Please reduce the amount of oil.,2026-12-25
+FB0171,R0019,M0081,3,The food was properly cooked.,2027-01-09
+FB0172,R0038,M0038,2,Please reduce the amount of oil.,2026-12-26
+FB0173,R0049,M0018,2,I enjoyed today's meal.,2026-12-19
+FB0174,R0039,M0082,5,Please provide more variety.,2027-01-10
+FB0175,R0024,M0067,5,The food was too salty.,2027-01-05
+FB0176,R0015,M0033,4,The food was properly cooked.,2026-12-24
+FB0177,R0001,M0046,5,Please include more vegetables.,2026-12-29
+FB0178,R0011,M0034,4,Lunch was tasty and healthy.,2026-12-25
+FB0179,R0042,M0039,5,The portion size was not enough.,2026-12-26
+FB0180,R0022,M0029,1,The quantity was good.,2026-12-23
+FB0181,R0018,M0013,5,Please improve the taste.,2026-12-18
+FB0182,R0046,M0026,4,The food was delicious.,2026-12-22
+FB0183,R0005,M0076,2,The portion size was not enough.,2027-01-08
+FB0184,R0025,M0026,3,The food was delicious.,2026-12-22
+FB0185,R0012,M0071,4,The portion size was not enough.,2027-01-06
+FB0186,R0045,M0044,1,The food was too salty.,2026-12-28
+FB0187,R0014,M0001,4,The food was too salty.,2026-12-14
+FB0188,R0046,M0027,3,Good food and excellent service.,2026-12-22
+FB0189,R0031,M0080,2,Breakfast was good today.,2027-01-09
+FB0190,R0044,M0014,1,Please reduce the amount of oil.,2026-12-18
+FB0191,R0050,M0020,1,Please reduce the amount of oil.,2026-12-20
+FB0192,R0042,M0052,4,The quantity was good.,2026-12-31
+FB0193,R0044,M0041,3,The taste was average.,2026-12-27
+FB0194,R0016,M0044,5,The food was too spicy.,2026-12-28
+FB0195,R0047,M0025,5,Dinner needs improvement.,2026-12-22
+FB0196,R0044,M0075,5,The food was too salty.,2027-01-07
+FB0197,R0026,M0024,1,The portion size was not enough.,2026-12-21
+FB0198,R0025,M0010,3,The portion size was not enough.,2026-12-17
+FB0199,R0028,M0004,1,Please include more vegetables.,2026-12-15
+FB0200,R0048,M0022,5,Please include more vegetables.,2026-12-21
+FB0201,R0024,M0028,3,The quantity was good.,2026-12-23
+FB0202,R0027,M0066,5,Lunch was tasty and healthy.,2027-01-04
+FB0203,R0043,M0076,2,The taste was average.,2027-01-08
+FB0204,R0008,M0047,4,The food was not fresh.,2026-12-29
+FB0205,R0028,M0073,1,Good food and excellent service.,2027-01-07
+FB0206,R0023,M0073,5,Good food and excellent service.,2027-01-07
+FB0207,R0027,M0042,1,I enjoyed today's meal.,2026-12-27
+FB0208,R0033,M0064,5,The food was not fresh.,2027-01-04
+FB0209,R0032,M0016,4,Dinner needs improvement.,2026-12-19
+FB0210,R0008,M0073,5,The food was properly cooked.,2027-01-07
+FB0211,R0014,M0042,5,Food was very tasty and fresh.,2026-12-27
+FB0212,R0015,M0060,5,I enjoyed today's meal.,2027-01-02
+FB0213,R0023,M0047,1,The food quality was excellent.,2026-12-29
+FB0214,R0038,M0030,3,Please include more vegetables.,2026-12-23
+FB0215,R0015,M0076,3,Good food and excellent service.,2027-01-08
+FB0216,R0021,M0073,1,The food quality was excellent.,2027-01-07
+FB0217,R0007,M0023,2,Please provide more variety.,2026-12-21
+FB0218,R0041,M0039,4,Please reduce the amount of oil.,2026-12-26
+FB0219,R0040,M0064,2,Food was very tasty and fresh.,2027-01-04
+FB0220,R0033,M0023,1,Lunch was tasty and healthy.,2026-12-21
+FB0221,R0046,M0037,2,The meal was repetitive.,2026-12-26
+FB0222,R0041,M0047,4,The food was delicious.,2026-12-29
+FB0223,R0007,M0007,3,The food quality was excellent.,2026-12-16
+FB0224,R0021,M0015,3,Please include more vegetables.,2026-12-18
+FB0225,R0041,M0082,3,Please provide more variety.,2027-01-10
+FB0226,R0038,M0083,5,Please reduce the amount of oil.,2027-01-10
+FB0227,R0002,M0077,1,The taste was average.,2027-01-08
+FB0228,R0038,M0009,2,The food was properly cooked.,2026-12-16
+FB0229,R0047,M0044,1,Please reduce the amount of oil.,2026-12-28
+FB0230,R0001,M0049,3,The food was delicious.,2026-12-30
+FB0231,R0035,M0026,4,Breakfast was good today.,2026-12-22
+FB0232,R0030,M0011,5,The food was delicious.,2026-12-17
+FB0233,R0039,M0003,4,I enjoyed today's meal.,2026-12-14
+FB0234,R0041,M0073,2,Lunch was tasty and healthy.,2027-01-07
+FB0235,R0022,M0043,1,Good food and excellent service.,2026-12-28
+FB0236,R0048,M0052,4,The quantity was good.,2026-12-31
+FB0237,R0022,M0034,3,Please provide more variety.,2026-12-25
+FB0238,R0027,M0052,4,Lunch was tasty and healthy.,2026-12-31
+FB0239,R0043,M0043,3,The food was too spicy.,2026-12-28
+FB0240,R0048,M0031,2,The meal was repetitive.,2026-12-24
+FB0241,R0003,M0070,5,The food was too spicy.,2027-01-06
+FB0242,R0038,M0078,1,Please improve the taste.,2027-01-08
+FB0243,R0033,M0066,3,Please improve the taste.,2027-01-04
+FB0244,R0040,M0037,2,I enjoyed today's meal.,2026-12-26
+FB0245,R0017,M0009,3,The food was too salty.,2026-12-16
+FB0246,R0046,M0049,1,Food was very tasty and fresh.,2026-12-30
+FB0247,R0013,M0038,4,The portion size was not enough.,2026-12-26
+FB0248,R0003,M0053,2,The taste was average.,2026-12-31
+FB0249,R0039,M0036,4,Dinner needs improvement.,2026-12-25
+FB0250,R0003,M0055,2,Lunch was tasty and healthy.,2027-01-01
+FB0251,R0009,M0016,5,Good food and excellent service.,2026-12-19
+FB0252,R0042,M0068,1,The meal was repetitive.,2027-01-05
+FB0253,R0014,M0020,1,The portion size was not enough.,2026-12-20
+FB0254,R0046,M0003,1,The food was delicious.,2026-12-14
+FB0255,R0018,M0061,1,The food was too salty.,2027-01-03
+FB0256,R0026,M0032,5,The portion size was not enough.,2026-12-24
+FB0257,R0032,M0078,5,The meal was repetitive.,2027-01-08
+FB0258,R0021,M0054,4,Please include more vegetables.,2026-12-31
+FB0259,R0045,M0029,1,The meal was repetitive.,2026-12-23
+FB0260,R0032,M0074,1,The food was too salty.,2027-01-07
+FB0261,R0033,M0077,2,The food was properly cooked.,2027-01-08
+FB0262,R0028,M0012,4,Good food and excellent service.,2026-12-17
+FB0263,R0042,M0010,1,The portion size was not enough.,2026-12-17
+FB0264,R0025,M0051,1,The food was not fresh.,2026-12-30
+FB0265,R0008,M0083,4,Please provide more variety.,2027-01-10
+FB0266,R0046,M0073,4,Lunch was tasty and healthy.,2027-01-07
+FB0267,R0002,M0075,1,The meal was repetitive.,2027-01-07
+FB0268,R0006,M0007,3,The food was too salty.,2026-12-16
+FB0269,R0035,M0011,2,The food was too salty.,2026-12-17
+FB0270,R0022,M0073,2,Please reduce the amount of oil.,2027-01-07
+FB0271,R0007,M0059,5,The quantity was good.,2027-01-02
+FB0272,R0004,M0078,5,Lunch was tasty and healthy.,2027-01-08
+FB0273,R0004,M0003,2,Good food and excellent service.,2026-12-14
+FB0274,R0020,M0038,3,The taste was average.,2026-12-26
+FB0275,R0002,M0083,2,The quantity was good.,2027-01-10
+FB0276,R0015,M0073,2,I enjoyed today's meal.,2027-01-07
+FB0277,R0024,M0023,2,The food quality was excellent.,2026-12-21
+FB0278,R0013,M0027,5,The taste was average.,2026-12-22
+FB0279,R0047,M0016,1,The food quality was excellent.,2026-12-19
+FB0280,R0012,M0014,4,The food was delicious.,2026-12-18
+FB0281,R0022,M0022,5,Please provide more variety.,2026-12-21
+FB0282,R0025,M0084,4,Please provide more variety.,2027-01-10
+FB0283,R0036,M0082,5,The food was too salty.,2027-01-10
+FB0284,R0017,M0031,3,The taste was average.,2026-12-24
+FB0285,R0012,M0015,4,Please reduce the amount of oil.,2026-12-18
+FB0286,R0016,M0082,4,The food was delicious.,2027-01-10
+FB0287,R0031,M0029,3,I enjoyed today's meal.,2026-12-23
+FB0288,R0003,M0043,5,The food was too spicy.,2026-12-28
+FB0289,R0031,M0036,3,Lunch was tasty and healthy.,2026-12-25
+FB0290,R0037,M0051,1,Please include more vegetables.,2026-12-30
+FB0291,R0039,M0058,4,The food was delicious.,2027-01-02
+FB0292,R0020,M0029,1,The food was too spicy.,2026-12-23
+FB0293,R0008,M0035,3,Please include more vegetables.,2026-12-25
+FB0294,R0024,M0058,1,Please reduce the amount of oil.,2027-01-02
+FB0295,R0010,M0079,5,The food was properly cooked.,2027-01-09
+FB0296,R0030,M0035,5,The meal was repetitive.,2026-12-25
+FB0297,R0012,M0068,4,Please provide more variety.,2027-01-05
+FB0298,R0005,M0001,5,The food was too spicy.,2026-12-14
+FB0299,R0034,M0073,4,Please provide more variety.,2027-01-07
+FB0300,R0042,M0066,2,The food was too salty.,2027-01-04
+FB0301,R0037,M0012,5,Breakfast was good today.,2026-12-17
+FB0302,R0007,M0061,5,The taste was average.,2027-01-03
+FB0303,R0034,M0024,1,The food was delicious.,2026-12-21
+FB0304,R0002,M0020,1,The food was too salty.,2026-12-20
+FB0305,R0048,M0068,1,Lunch was tasty and healthy.,2027-01-05
+FB0306,R0011,M0025,2,The food was too spicy.,2026-12-22
+FB0307,R0043,M0024,2,The food was delicious.,2026-12-21
+FB0308,R0036,M0028,4,Lunch was tasty and healthy.,2026-12-23
+FB0309,R0045,M0071,5,The food was properly cooked.,2027-01-06
+FB0310,R0015,M0078,2,Good food and excellent service.,2027-01-08
+FB0311,R0043,M0040,3,Please include more vegetables.,2026-12-27
+FB0312,R0018,M0015,4,The portion size was not enough.,2026-12-18
+FB0313,R0027,M0029,3,The food was properly cooked.,2026-12-23
+FB0314,R0048,M0013,1,The food was too salty.,2026-12-18
+FB0315,R0046,M0029,1,The food was too salty.,2026-12-23
+FB0316,R0043,M0041,1,Dinner needs improvement.,2026-12-27
+FB0317,R0027,M0015,4,Please include more vegetables.,2026-12-18
+FB0318,R0032,M0037,3,The food was properly cooked.,2026-12-26
+FB0319,R0024,M0080,2,The food was too salty.,2027-01-09
+FB0320,R0009,M0038,1,Please provide more variety.,2026-12-26
+FB0321,R0028,M0017,2,Good food and excellent service.,2026-12-19
+FB0322,R0044,M0081,3,The meal was repetitive.,2027-01-09
+FB0323,R0024,M0066,2,The food was properly cooked.,2027-01-04
+FB0324,R0037,M0081,1,Please include more vegetables.,2027-01-09
+FB0325,R0033,M0068,5,The meal was repetitive.,2027-01-05
+FB0326,R0003,M0068,3,The taste was average.,2027-01-05
+FB0327,R0032,M0059,5,Please reduce the amount of oil.,2027-01-02
+FB0328,R0018,M0062,4,Lunch was tasty and healthy.,2027-01-03
+FB0329,R0048,M0047,3,Food was very tasty and fresh.,2026-12-29
+FB0330,R0021,M0058,3,Please include more vegetables.,2027-01-02
+FB0331,R0035,M0051,2,Please improve the taste.,2026-12-30
+FB0332,R0026,M0017,3,Breakfast was good today.,2026-12-19
+FB0333,R0034,M0017,2,The food was not fresh.,2026-12-19
+FB0334,R0028,M0023,2,The taste was average.,2026-12-21
+FB0335,R0027,M0080,1,Please include more vegetables.,2027-01-09
+FB0336,R0001,M0084,1,Lunch was tasty and healthy.,2027-01-10
+FB0337,R0019,M0054,5,Lunch was tasty and healthy.,2026-12-31
+FB0338,R0009,M0030,1,The food was too salty.,2026-12-23
+FB0339,R0024,M0046,5,The taste was average.,2026-12-29
+FB0340,R0024,M0037,5,The meal was repetitive.,2026-12-26
+FB0341,R0047,M0037,2,The food quality was excellent.,2026-12-26
+FB0342,R0048,M0073,2,The food was properly cooked.,2027-01-07
+FB0343,R0044,M0060,2,The food was delicious.,2027-01-02
+FB0344,R0002,M0058,1,The portion size was not enough.,2027-01-02
+FB0345,R0010,M0007,3,The food was not fresh.,2026-12-16
+FB0346,R0029,M0059,4,The food was properly cooked.,2027-01-02
+FB0347,R0022,M0052,3,The food was delicious.,2026-12-31
+FB0348,R0024,M0062,2,Dinner needs improvement.,2027-01-03
+FB0349,R0030,M0073,2,Please include more vegetables.,2027-01-07
+FB0350,R0036,M0084,4,Please improve the taste.,2027-01-10
+FB0351,R0034,M0045,3,Please provide more variety.,2026-12-28
+FB0352,R0042,M0042,4,The food was delicious.,2026-12-27
+FB0353,R0033,M0022,3,The meal was repetitive.,2026-12-21
+FB0354,R0035,M0027,5,Lunch was tasty and healthy.,2026-12-22
+FB0355,R0045,M0022,4,The food quality was excellent.,2026-12-21
+FB0356,R0027,M0036,2,The food was properly cooked.,2026-12-25
+FB0357,R0030,M0076,2,I enjoyed today's meal.,2027-01-08
+FB0358,R0025,M0044,1,Breakfast was good today.,2026-12-28
+FB0359,R0023,M0041,3,Dinner needs improvement.,2026-12-27
+FB0360,R0012,M0065,1,Lunch was tasty and healthy.,2027-01-04
+FB0361,R0019,M0066,1,Please include more vegetables.,2027-01-04
+FB0362,R0031,M0065,1,The food quality was excellent.,2027-01-04
+FB0363,R0012,M0056,3,The food was delicious.,2027-01-01
+FB0364,R0019,M0005,5,The taste was average.,2026-12-15
+FB0365,R0019,M0058,4,Please reduce the amount of oil.,2027-01-02
+FB0366,R0022,M0009,2,The food was delicious.,2026-12-16
+FB0367,R0048,M0019,3,Food was very tasty and fresh.,2026-12-20
+FB0368,R0027,M0082,4,The food was too spicy.,2027-01-10
+FB0369,R0028,M0051,4,Lunch was tasty and healthy.,2026-12-30
+FB0370,R0010,M0068,3,The food was not fresh.,2027-01-05
+FB0371,R0019,M0079,4,Please reduce the amount of oil.,2027-01-09
+FB0372,R0029,M0075,3,The food was not fresh.,2027-01-07
+FB0373,R0023,M0016,1,The food was too salty.,2026-12-19
+FB0374,R0036,M0017,1,The food was too salty.,2026-12-19
+FB0375,R0030,M0041,2,The taste was average.,2026-12-27
+FB0376,R0002,M0032,1,Please include more vegetables.,2026-12-24
+FB0377,R0013,M0029,4,The taste was average.,2026-12-23
+FB0378,R0027,M0064,4,The food was delicious.,2027-01-04
+FB0379,R0005,M0037,5,Food was very tasty and fresh.,2026-12-26
+FB0380,R0006,M0027,1,Food was very tasty and fresh.,2026-12-22
+FB0381,R0029,M0042,3,Please improve the taste.,2026-12-27
+FB0382,R0048,M0074,2,Dinner needs improvement.,2027-01-07
+FB0383,R0011,M0001,5,Lunch was tasty and healthy.,2026-12-14
+FB0384,R0002,M0017,4,The quantity was good.,2026-12-19
+FB0385,R0028,M0062,3,The food was not fresh.,2027-01-03
+FB0386,R0046,M0066,3,The quantity was good.,2027-01-04
+FB0387,R0047,M0058,1,The food was not fresh.,2027-01-02
+FB0388,R0043,M0081,4,The food was properly cooked.,2027-01-09
+FB0389,R0034,M0020,4,Please reduce the amount of oil.,2026-12-20
+FB0390,R0018,M0083,1,Breakfast was good today.,2027-01-10
+FB0391,R0006,M0001,5,Dinner needs improvement.,2026-12-14
+FB0392,R0025,M0053,1,Lunch was tasty and healthy.,2026-12-31
+FB0393,R0047,M0050,5,The food was not fresh.,2026-12-30
+FB0394,R0012,M0011,2,Please include more vegetables.,2026-12-17
+FB0395,R0007,M0032,4,Food was very tasty and fresh.,2026-12-24
+FB0396,R0040,M0007,5,Good food and excellent service.,2026-12-16
+FB0397,R0048,M0081,2,Please provide more variety.,2027-01-09
+FB0398,R0008,M0019,4,The food quality was excellent.,2026-12-20
+FB0399,R0006,M0020,1,Lunch was tasty and healthy.,2026-12-20
+FB0400,R0015,M0067,3,Please reduce the amount of oil.,2027-01-05
+FB0401,R0015,M0047,5,Dinner needs improvement.,2026-12-29
+FB0402,R0009,M0026,5,Lunch was tasty and healthy.,2026-12-22
+FB0403,R0025,M0018,5,Food was very tasty and fresh.,2026-12-19
+FB0404,R0012,M0047,4,Breakfast was good today.,2026-12-29
+FB0405,R0041,M0050,1,The meal was repetitive.,2026-12-30
+FB0406,R0023,M0001,3,I enjoyed today's meal.,2026-12-14
+FB0407,R0044,M0079,1,Good food and excellent service.,2027-01-09
+FB0408,R0044,M0015,1,Good food and excellent service.,2026-12-18
+FB0409,R0029,M0084,2,The quantity was good.,2027-01-10
+FB0410,R0042,M0069,5,The food was too salty.,2027-01-05
+FB0411,R0030,M0066,2,The food was too spicy.,2027-01-04
+FB0412,R0006,M0074,3,Dinner needs improvement.,2027-01-07
+FB0413,R0010,M0057,3,The food quality was excellent.,2027-01-01
+FB0414,R0021,M0023,4,Breakfast was good today.,2026-12-21
+FB0415,R0021,M0049,2,The taste was average.,2026-12-30
+FB0416,R0026,M0068,1,The food was delicious.,2027-01-05
+FB0417,R0008,M0078,1,Please include more vegetables.,2027-01-08
+FB0418,R0016,M0027,2,The food was too spicy.,2026-12-22
+FB0419,R0024,M0033,2,The food was too spicy.,2026-12-24
+FB0420,R0017,M0080,3,Please include more vegetables.,2027-01-09
+FB0421,R0008,M0027,5,The meal was repetitive.,2026-12-22
+FB0422,R0016,M0023,5,Breakfast was good today.,2026-12-21
+FB0423,R0001,M0022,3,The food was too spicy.,2026-12-21
+FB0424,R0040,M0071,2,Please include more vegetables.,2027-01-06
+FB0425,R0046,M0070,3,The food was too spicy.,2027-01-06
+FB0426,R0029,M0034,3,I enjoyed today's meal.,2026-12-25
+FB0427,R0004,M0016,1,Good food and excellent service.,2026-12-19
+FB0428,R0023,M0049,4,The meal was repetitive.,2026-12-30
+FB0429,R0029,M0009,4,The meal was repetitive.,2026-12-16
+FB0430,R0028,M0049,3,The food quality was excellent.,2026-12-30
+FB0431,R0045,M0024,4,Breakfast was good today.,2026-12-21
+FB0432,R0007,M0080,3,Lunch was tasty and healthy.,2027-01-09
+FB0433,R0023,M0065,3,Please reduce the amount of oil.,2027-01-04
+FB0434,R0020,M0025,4,Please reduce the amount of oil.,2026-12-22
+FB0435,R0012,M0017,4,The food was properly cooked.,2026-12-19
+FB0436,R0022,M0078,2,Dinner needs improvement.,2027-01-08
+FB0437,R0015,M0045,3,The food was too salty.,2026-12-28
+FB0438,R0026,M0077,1,Please reduce the amount of oil.,2027-01-08
+FB0439,R0014,M0074,3,Please include more vegetables.,2027-01-07
+FB0440,R0007,M0081,3,The food was delicious.,2027-01-09
+FB0441,R0006,M0069,5,The portion size was not enough.,2027-01-05
+FB0442,R0017,M0016,2,The food was delicious.,2026-12-19
+FB0443,R0030,M0084,3,The food was delicious.,2027-01-10
+FB0444,R0029,M0013,1,Good food and excellent service.,2026-12-18
+FB0445,R0043,M0070,5,The portion size was not enough.,2027-01-06
+FB0446,R0013,M0011,3,The food was too spicy.,2026-12-17
+FB0447,R0046,M0060,1,The meal was repetitive.,2027-01-02
+FB0448,R0030,M0056,3,Lunch was tasty and healthy.,2027-01-01
+FB0449,R0040,M0022,2,Food was very tasty and fresh.,2026-12-21
+FB0450,R0027,M0047,2,The food was properly cooked.,2026-12-29
+FB0451,R0049,M0068,4,The food was too spicy.,2027-01-05
+FB0452,R0049,M0014,2,Please reduce the amount of oil.,2026-12-18
+FB0453,R0043,M0059,2,Good food and excellent service.,2027-01-02
+FB0454,R0008,M0071,3,The meal was repetitive.,2027-01-06
+FB0455,R0043,M0012,5,The food was too spicy.,2026-12-17
+FB0456,R0025,M0036,5,The taste was average.,2026-12-25
+FB0457,R0003,M0044,4,Good food and excellent service.,2026-12-28
+FB0458,R0009,M0077,3,The food was delicious.,2027-01-08
+FB0459,R0023,M0028,1,Please provide more variety.,2026-12-23
+FB0460,R0003,M0002,2,Lunch was tasty and healthy.,2026-12-14
+FB0461,R0027,M0024,3,The meal was repetitive.,2026-12-21
+FB0462,R0018,M0008,3,I enjoyed today's meal.,2026-12-16
+FB0463,R0046,M0075,2,The quantity was good.,2027-01-07
+FB0464,R0028,M0011,1,The food quality was excellent.,2026-12-17
+FB0465,R0018,M0059,4,Lunch was tasty and healthy.,2027-01-02
+FB0466,R0009,M0076,4,Dinner needs improvement.,2027-01-08
+FB0467,R0046,M0071,1,I enjoyed today's meal.,2027-01-06
+FB0468,R0034,M0079,3,The food was delicious.,2027-01-09
+FB0469,R0033,M0043,2,The food was properly cooked.,2026-12-28
+FB0470,R0032,M0027,3,Breakfast was good today.,2026-12-22
+FB0471,R0011,M0017,2,The quantity was good.,2026-12-19
+FB0472,R0016,M0058,2,Please reduce the amount of oil.,2027-01-02
+FB0473,R0033,M0014,4,The food quality was excellent.,2026-12-18
+FB0474,R0049,M0027,4,Please reduce the amount of oil.,2026-12-22
+FB0475,R0029,M0010,3,Good food and excellent service.,2026-12-17
+FB0476,R0040,M0005,1,Dinner needs improvement.,2026-12-15
+FB0477,R0004,M0049,5,Please include more vegetables.,2026-12-30
+FB0478,R0045,M0030,3,The food quality was excellent.,2026-12-23
+FB0479,R0009,M0050,2,Good food and excellent service.,2026-12-30
+FB0480,R0031,M0057,5,The food was not fresh.,2027-01-01
+FB0481,R0025,M0052,1,Please improve the taste.,2026-12-31
+FB0482,R0032,M0045,2,The food was not fresh.,2026-12-28
+FB0483,R0012,M0026,4,Food was very tasty and fresh.,2026-12-22
+FB0484,R0040,M0036,3,Dinner needs improvement.,2026-12-25
+FB0485,R0001,M0010,5,Good food and excellent service.,2026-12-17
+FB0486,R0046,M0005,4,Dinner needs improvement.,2026-12-15
+FB0487,R0041,M0026,2,The food was properly cooked.,2026-12-22
+FB0488,R0006,M0025,1,Please reduce the amount of oil.,2026-12-22
+FB0489,R0019,M0025,3,The meal was repetitive.,2026-12-22
+FB0490,R0036,M0024,4,Lunch was tasty and healthy.,2026-12-21
+FB0491,R0049,M0052,4,The portion size was not enough.,2026-12-31
+FB0492,R0044,M0010,5,Please reduce the amount of oil.,2026-12-17
+FB0493,R0006,M0003,2,The food was too salty.,2026-12-14
+FB0494,R0027,M0004,1,The food was delicious.,2026-12-15
+FB0495,R0013,M0066,4,Lunch was tasty and healthy.,2027-01-04
+FB0496,R0029,M0008,3,The taste was average.,2026-12-16
+FB0497,R0048,M0023,5,Please provide more variety.,2026-12-21
+FB0498,R0003,M0069,2,The taste was average.,2027-01-05
+FB0499,R0024,M0029,4,Lunch was tasty and healthy.,2026-12-23
+FB0500,R0016,M0038,1,The quantity was good.,2026-12-26

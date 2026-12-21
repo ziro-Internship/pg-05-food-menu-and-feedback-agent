@@ -1,0 +1,31 @@
+id,food_name,category,is_vegetarian
+F0001,Idli,Breakfast,True
+F0002,Dosa,Breakfast,True
+F0003,Puri,Breakfast,True
+F0004,Upma,Breakfast,True
+F0005,Poha,Breakfast,True
+F0006,Pongal,Breakfast,True
+F0007,Vada,Breakfast,True
+F0008,Paratha,Breakfast,True
+F0009,Veg Meals,Lunch,True
+F0010,Chicken Biryani,Lunch,False
+F0011,Veg Biryani,Lunch,True
+F0012,Dal Rice,Lunch,True
+F0013,Curd Rice,Lunch,True
+F0014,Sambar Rice,Lunch,True
+F0015,Fish Curry Rice,Lunch,False
+F0016,Paneer Rice,Lunch,True
+F0017,Chapati,Dinner,True
+F0018,Paneer Curry,Dinner,True
+F0019,Chicken Curry,Dinner,False
+F0020,Veg Pulao,Dinner,True
+F0021,Tomato Rice,Dinner,True
+F0022,Egg Curry,Dinner,False
+F0023,Dal Fry,Dinner,True
+F0024,Samosa,Snacks,True
+F0025,Veg Sandwich,Snacks,True
+F0026,Tea,Snacks,True
+F0027,Biscuits,Snacks,True
+F0028,Fruit Salad,Snacks,True
+F0029,Mirchi Bajji,Snacks,True
+F0030,Boiled Eggs,Snacks,False
