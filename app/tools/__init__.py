@@ -9,7 +9,6 @@ from app.tools.payments import check_payment_status, simulate_payment
 from app.tools.calendar import list_events, schedule_event
 from app.tools.documents import search_documents
 
-
 TOOLS = [
     lookup_record,
     lookup_menu,
