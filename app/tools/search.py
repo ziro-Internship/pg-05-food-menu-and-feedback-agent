@@ -5,6 +5,8 @@ import csv
 import json
 from pathlib import Path
 
+from langchain_core.tools import tool
+
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
@@ -19,14 +21,11 @@ def _read_food_items() -> list[dict]:
         return list(csv.DictReader(file))
 
 
-from langchain_core.tools import tool
-
-
 @tool
 def search_food(query: str) -> str:
-    """Search food items by food name or category.
+    """Search food items by food name, category or vegetarian status.
 
-    Example: search for dosa, rice, breakfast or dinner.
+    Examples: dosa, rice, breakfast, dinner, vegetarian, non-vegetarian.
     Returns at most 10 matching food items as JSON.
     """
     query = query.strip().lower()
@@ -36,10 +35,23 @@ def search_food(query: str) -> str:
 
     foods = _read_food_items()
 
-    results = [
-        food for food in foods
-        if query in food.get("food_name", "").lower()
-        or query in food.get("category", "").lower()
-    ]
+    if query in ("vegetarian", "veg"):
+        results = [
+            food for food in foods
+            if food.get("is_vegetarian", "").strip().lower() == "true"
+        ]
+
+    elif query in ("non-vegetarian", "non vegetarian", "nonveg", "non-veg"):
+        results = [
+            food for food in foods
+            if food.get("is_vegetarian", "").strip().lower() == "false"
+        ]
+
+    else:
+        results = [
+            food for food in foods
+            if query in food.get("food_name", "").lower()
+            or query in food.get("category", "").lower()
+        ]
 
     return json.dumps(results[:10], ensure_ascii=False)

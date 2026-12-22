@@ -1,74 +1,123 @@
-"""The agent graph (Days 5, 9-11).
 
-    START -> agent -> (tool call?) -> approval -> tools -> agent -> ... -> END
+"""LangGraph workflow with human-in-the-loop approval."""
 
-- agent:    the LLM reads the chat and either answers or asks for a tool.
-- approval: risky tools (NEEDS_APPROVAL) stop here until state["approved"] is True.
-- tools:    runs the tool and gives the result back to the agent.
-"""
 from pathlib import Path
 
 from langchain_core.messages import AIMessage, SystemMessage
-from langgraph.checkpoint.memory import MemorySaver
-from langgraph.graph import END, START, StateGraph
+from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import ToolNode
+from langgraph.checkpoint.memory import MemorySaver
 
-from app.llm import get_llm
 from app.state import AgentState
-from app.tools import NEEDS_APPROVAL, TOOLS
-
-SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / "system.md").read_text(encoding="utf-8")
+from app.llm import get_llm
+from app.tools import TOOLS, NEEDS_APPROVAL
 
 
 def build_graph(llm=None, checkpointer=None):
+
+    prompt_path = Path(__file__).parent / "prompts" / "system.md"
+
+    if not prompt_path.exists():
+        raise FileNotFoundError(
+            f"System prompt not found: {prompt_path}"
+        )
+
+    system_prompt = prompt_path.read_text(encoding="utf-8")
+
     model = (llm or get_llm()).bind_tools(TOOLS)
 
     def agent(state: AgentState):
-        reply = model.invoke([SystemMessage(content=SYSTEM_PROMPT), *state["messages"]])
+        recent_messages = state["messages"][-10:]
+
+        messages = [
+            SystemMessage(content=system_prompt),
+            *recent_messages,
+        ]
+
+        reply = model.invoke(messages)
+
         return {"messages": [reply]}
 
     def after_agent(state: AgentState):
         last = state["messages"][-1]
-        return "approval" if isinstance(last, AIMessage) and last.tool_calls else END
 
+        if isinstance(last, AIMessage) and last.tool_calls:
+            return "approval"
+
+        return END
+
+    # Check whether a tool requires human approval.
     def approval(state: AgentState):
-        calls = state["messages"][-1].tool_calls
-        risky = [c for c in calls if c["name"] in NEEDS_APPROVAL]
-        if risky and not state.get("approved"):
-            return {"pending_action": risky[0]}
-        return {"pending_action": None, "approved": False}
+
+        last = state["messages"][-1]
+
+        risky_calls = [
+            call
+            for call in last.tool_calls
+            if call["name"] in NEEDS_APPROVAL
+        ]
+
+        # No risky tools: allow normal tool execution.
+        if not risky_calls:
+            return {
+                "pending_action": None,
+                "approved": True,
+            }
+
+        # A human has approved the pending action.
+        if state.get("approved") is True:
+            return {
+                "pending_action": None,
+                "approved": True,
+            }
+
+        # Wait for approval through the API.
+        return {
+            "pending_action": risky_calls[0],
+            "approved": False,
+        }
 
     def after_approval(state: AgentState):
-        return END if state.get("pending_action") else "tools"
+        if state.get("approved") is True:
+            return "tools"
 
-    g = StateGraph(AgentState)
-    g.add_node("agent", agent)
-    g.add_node("approval", approval)
-    g.add_node("tools", ToolNode(TOOLS))
-    g.add_edge(START, "agent")
-    g.add_conditional_edges("agent", after_agent, ["approval", END])
-    g.add_conditional_edges("approval", after_approval, ["tools", END])
-    g.add_edge("tools", "agent")
-    return g.compile(checkpointer=checkpointer or MemorySaver())
+        # Stop here until the human approves.
+        return END
 
+    # Reset approval after tool execution.
+    tool_node = ToolNode(TOOLS)
 
-if __name__ == "__main__":
-    from dotenv import load_dotenv
-    from langchain_core.messages import HumanMessage
+    def execute_tools(state: AgentState):
+        result = tool_node.invoke(state)
 
-    load_dotenv()
-    graph = build_graph()
-    config = {"configurable": {"thread_id": "cli"}}
-    print("Type a message (Ctrl+C to stop).")
-    while True:
-        out = graph.invoke({"messages": [HumanMessage(content=input("> "))]}, config)
-        if out.get("pending_action"):
-            print(f"Needs your approval: {out['pending_action']}")
-            if input("Approve? (y/n) ").strip().lower() == "y":
-                graph.update_state(config, {"approved": True}, as_node="agent")
-                out = graph.invoke(None, config)
-            else:
-                graph.update_state(config, {"pending_action": None})
-                print("Okay, cancelled.")
-                continue
-        print(out["messages"][-1].content)
+        return {
+            **result,
+            "approved": False,
+            "pending_action": None,
+        }
+
+    graph = StateGraph(AgentState)
+
+    graph.add_node("agent", agent)
+    graph.add_node("approval", approval)
+    graph.add_node("tools", execute_tools)
+
+    graph.add_edge(START, "agent")
+
+    graph.add_conditional_edges(
+        "agent",
+        after_agent,
+        ["approval", END],
+    )
+
+    graph.add_conditional_edges(
+        "approval",
+        after_approval,
+        ["tools", END],
+    )
+
+    graph.add_edge("tools", "agent")
+
+    return graph.compile(
+        checkpointer=checkpointer or MemorySaver()
+    )
