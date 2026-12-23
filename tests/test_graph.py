@@ -29,3 +29,18 @@ def test_risky_tool_waits_for_approval():
 def test_plain_question_gets_an_answer():
     out = run(build_graph(OfflineLLM()), "t3", "hello")
     assert out["messages"][-1].content
+
+def test_conversation_memory_same_thread():
+    graph = build_graph(OfflineLLM())
+
+    run(graph, "memory-test", "Remember this phrase: blue mango.")
+
+    out = run(graph, "memory-test", "Hello again.")
+
+    message_texts = [
+        str(message.content)
+        for message in out["messages"]
+    ]
+
+    assert any("blue mango" in text for text in message_texts)
+    assert len(out["messages"]) >= 4

@@ -1,16 +1,23 @@
 
-"""Picks the language model (Day 8).
-Supports Groq with automatic OfflineLLM fallback.
-Also supports Pydantic structured output for offline testing.
+"""LLM selection and fallback for the PG Food Menu and Feedback Agent.
+
+Supports:
+- Groq with automatic OfflineLLM fallback.
+- Structured output for offline testing.
+- Tool routing for menu, feedback and messaging.
+- Document search using the search_documents tool.
+- Document-grounded responses for offline RAG tests.
 """
 
+import json
 import os
 import re
 import uuid
-from pathlib import Path
 from datetime import date, timedelta
+from pathlib import Path
 
 import truststore
+
 truststore.inject_into_ssl()
 
 from dotenv import load_dotenv
@@ -21,10 +28,110 @@ from langchain_core.messages import (
     ToolMessage,
 )
 
-# Load environment variables from project root
+# Load environment variables from the project root.
 BASE_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(BASE_DIR / ".env")
 
+
+# ---------------------------------------------------------
+# DOCUMENT QUESTION DETECTION
+# ---------------------------------------------------------
+
+DOCUMENT_QUERY_PATTERNS = (
+    r"\bguidelines?\b",
+    r"\bpolic(?:y|ies)\b",
+    r"\brules?\b",
+    r"\bregulations?\b",
+    r"\bpg\s+documents?\b",
+    r"\bpg\s+polic(?:y|ies)\b",
+    r"\bpg\s+rules?\b",
+    r"\bpg\s+guidelines?\b",
+    r"\bhow\s+does\s+the\s+pg\b",
+    r"\bwhat\s+does\s+the\s+pg\b",
+    r"\baccording\s+to\s+the\s+pg\b",
+)
+
+
+def _is_document_question(text: str) -> bool:
+    """Return True when the question should use PG documents."""
+
+    if not text:
+        return False
+
+    return any(
+        re.search(pattern, text, re.IGNORECASE)
+        for pattern in DOCUMENT_QUERY_PATTERNS
+    )
+
+
+def _format_document_result(content) -> str:
+    """Format retrieved document results into a readable answer.
+
+    Only uses information returned by the document search tool.
+    """
+
+    if isinstance(content, list):
+        data = content
+
+    elif isinstance(content, dict):
+        data = content
+
+    else:
+        try:
+            data = json.loads(str(content))
+        except (json.JSONDecodeError, TypeError, ValueError):
+            return f"Here is what I found in the PG documents:\n{content}"
+
+    if isinstance(data, dict):
+        data = [data]
+
+    if not isinstance(data, list):
+        return f"Here is what I found in the PG documents:\n{content}"
+
+    results = []
+
+    for document in data:
+        if not isinstance(document, dict):
+            continue
+
+        filename = document.get("filename", "PG document")
+        matches = document.get("matches", [])
+
+        if not isinstance(matches, list):
+            continue
+
+        for match in matches:
+            if not isinstance(match, dict):
+                continue
+
+            line = match.get("line")
+            text = match.get("text", "")
+
+            if not text:
+                continue
+
+            location = f" (line {line})" if line is not None else ""
+
+            results.append(
+                f"- {text}\n  Source: {filename}{location}"
+            )
+
+    if not results:
+        return (
+            "I searched the available PG documents, but I could not "
+            "find a matching guideline. Please check whether the "
+            "relevant information is present in the documents."
+        )
+
+    return (
+        "According to the available PG document(s):\n\n"
+        + "\n\n".join(results)
+    )
+
+
+# ---------------------------------------------------------
+# OFFLINE STRUCTURED OUTPUT
+# ---------------------------------------------------------
 
 class OfflineStructuredLLM:
     """Rule-based structured output for offline testing."""
@@ -33,21 +140,37 @@ class OfflineStructuredLLM:
         self.schema = schema
 
     def invoke(self, messages: list[BaseMessage]):
-        last = messages[-1]
+        last = messages[-1] if messages else None
 
-        text = last.content if isinstance(last, HumanMessage) else ""
+        text = (
+            last.content
+            if isinstance(last, HumanMessage)
+            else ""
+        )
+
         text = text if isinstance(text, str) else str(text)
         lower = text.lower()
 
-        # Detect intent
-        if re.search(r"\b(hello|hi|hey)\b", lower):
+        # Detect intent.
+        if _is_document_question(text):
+            intent = "record_lookup"
+
+        elif re.search(r"\b(hello|hi|hey)\b", lower):
             intent = "greeting"
 
-        elif any(word in lower for word in [
-            "feedback", "rating", "stars",
-            "excellent", "delicious", "tasty",
-            "bad food", "poor food",
-        ]):
+        elif any(
+            word in lower
+            for word in [
+                "feedback",
+                "rating",
+                "stars",
+                "excellent",
+                "delicious",
+                "tasty",
+                "bad food",
+                "poor food",
+            ]
+        ):
             intent = "food_feedback"
 
         elif "menu" in lower:
@@ -65,19 +188,31 @@ class OfflineStructuredLLM:
         else:
             intent = "general"
 
-        # Detect sentiment
+        # Detect sentiment.
         positive_words = [
-            "love", "excellent", "great",
-            "good", "delicious", "tasty",
+            "love",
+            "excellent",
+            "great",
+            "good",
+            "delicious",
+            "tasty",
         ]
 
         negative_words = [
-            "bad", "poor", "hate",
-            "terrible", "worst",
+            "bad",
+            "poor",
+            "hate",
+            "terrible",
+            "worst",
         ]
 
-        has_positive = any(word in lower for word in positive_words)
-        has_negative = any(word in lower for word in negative_words)
+        has_positive = any(
+            word in lower for word in positive_words
+        )
+
+        has_negative = any(
+            word in lower for word in negative_words
+        )
 
         if has_positive and has_negative:
             sentiment = "mixed"
@@ -88,7 +223,7 @@ class OfflineStructuredLLM:
         else:
             sentiment = "unknown"
 
-        # Detect rating
+        # Detect rating.
         match = re.search(
             r"\b([1-5])\s*(?:/5|stars?|rating)\b",
             lower,
@@ -96,25 +231,40 @@ class OfflineStructuredLLM:
 
         rating = int(match.group(1)) if match else None
 
-        # Detect food item
+        # Detect food item.
         food_items = [
-            "paneer", "rice", "dosa", "idli",
-            "chapati", "roti", "chicken",
-            "biryani", "dal", "sambar",
-            "curd", "vegetables",
+            "paneer",
+            "rice",
+            "dosa",
+            "idli",
+            "chapati",
+            "roti",
+            "chicken",
+            "biryani",
+            "dal",
+            "sambar",
+            "curd",
+            "vegetables",
         ]
 
         food_item = next(
-            (item.title() for item in food_items if item in lower),
+            (
+                item.title()
+                for item in food_items
+                if item in lower
+            ),
             None,
         )
 
-        requires_tool = intent in {
-            "menu_lookup",
-            "menu_planning",
-            "record_lookup",
-            "messaging",
-        }
+        requires_tool = (
+            intent in {
+                "menu_lookup",
+                "menu_planning",
+                "record_lookup",
+                "messaging",
+            }
+            or _is_document_question(text)
+        )
 
         return self.schema(
             intent=intent,
@@ -122,9 +272,16 @@ class OfflineStructuredLLM:
             food_item=food_item,
             rating=rating,
             requires_tool=requires_tool,
-            response="I can help with your food menu and feedback request.",
+            response=(
+                "I can help with your food menu, feedback "
+                "and PG document questions."
+            ),
         )
 
+
+# ---------------------------------------------------------
+# OFFLINE LLM
+# ---------------------------------------------------------
 
 class OfflineLLM:
     """Rule-based stand-in for the Food Menu Agent."""
@@ -133,35 +290,56 @@ class OfflineLLM:
         return self
 
     def with_structured_output(self, schema, **kwargs):
-        """Provide rule-based Pydantic structured output."""
+        """Provide rule-based structured output."""
         return OfflineStructuredLLM(schema)
 
     def invoke(self, messages: list[BaseMessage]) -> AIMessage:
 
+        if not messages:
+            return AIMessage(
+                content="Please enter a message."
+            )
+
         last = messages[-1]
 
         # -------------------------------------------------
-        # HANDLE DATABASE TOOL RESULTS
+        # 1. HANDLE TOOL RESULTS
         # -------------------------------------------------
 
         if isinstance(last, ToolMessage):
+
+            tool_name = getattr(last, "name", None)
+
+            if tool_name == "search_documents":
+                return AIMessage(
+                    content=_format_document_result(last.content)
+                )
+
             return AIMessage(
                 content=f"Here is what I found:\n{last.content}"
             )
 
-        text = last.content if isinstance(last, HumanMessage) else ""
+        text = (
+            last.content
+            if isinstance(last, HumanMessage)
+            else ""
+        )
+
         text = text if isinstance(text, str) else str(text)
 
         lower = text.lower().strip()
         today = date.today()
 
         # -------------------------------------------------
-        # 1. EXTRACT DATE
+        # 2. EXTRACT DATE
         # -------------------------------------------------
 
         requested_date = ""
 
-        date_match = re.search(r"\d{4}-\d{2}-\d{2}", text)
+        date_match = re.search(
+            r"\d{4}-\d{2}-\d{2}",
+            text,
+        )
 
         if date_match:
             requested_date = date_match.group()
@@ -180,7 +358,7 @@ class OfflineLLM:
             requested_date = today.isoformat()
 
         # -------------------------------------------------
-        # 2. EXTRACT MEAL TYPE
+        # 3. EXTRACT MEAL TYPE
         # -------------------------------------------------
 
         meal_type = ""
@@ -191,19 +369,39 @@ class OfflineLLM:
                 break
 
         # -------------------------------------------------
-        # 3. SUBMIT FEEDBACK
+        # 4. SEARCH PG DOCUMENTS
+        # -------------------------------------------------
+
+        # This check comes before feedback and menu routing.
+        # It ensures questions about PG guidelines use RAG.
+
+        if _is_document_question(text):
+            return _call(
+                "search_documents",
+                {
+                    "query": text,
+                },
+            )
+
+        # -------------------------------------------------
+        # 5. SUBMIT FEEDBACK
         # -------------------------------------------------
 
         submit_request = bool(
             re.search(
-                r"\b(?:submit|add|give|record)\s+(?:my\s+)?feedback\b",
+                r"\b(?:submit|add|give|record)\s+"
+                r"(?:my\s+)?feedback\b",
                 lower,
             )
         )
 
         if submit_request:
 
-            resident = re.search(r"\bR\d+\b", text, re.I)
+            resident = re.search(
+                r"\bR\d+\b",
+                text,
+                re.I,
+            )
 
             rating_match = re.search(
                 r"\brating\s*[:=]?\s*([1-5])\b",
@@ -265,7 +463,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 4. SEND MESSAGE
+        # 6. SEND MESSAGE
         # -------------------------------------------------
 
         send_request = re.search(
@@ -301,7 +499,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 5. TOP PREFERRED FOODS
+        # 7. TOP PREFERRED FOODS
         # -------------------------------------------------
 
         preferred_food_request = any(
@@ -331,7 +529,6 @@ class OfflineLLM:
         )
 
         if preferred_food_request:
-
             return _call(
                 "get_top_preferred_foods",
                 {
@@ -340,7 +537,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 6. LOWEST-RATED MEALS
+        # 8. LOWEST-RATED MEALS
         # -------------------------------------------------
 
         lowest_rated_request = any(
@@ -362,7 +559,6 @@ class OfflineLLM:
         )
 
         if lowest_rated_request:
-
             return _call(
                 "get_lowest_rated_meals",
                 {
@@ -371,7 +567,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 7. MENU IMPROVEMENT RECOMMENDATIONS
+        # 9. MENU IMPROVEMENT RECOMMENDATIONS
         # -------------------------------------------------
 
         menu_improvement_request = any(
@@ -400,14 +596,13 @@ class OfflineLLM:
         )
 
         if menu_improvement_request:
-
             return _call(
                 "generate_menu_recommendations",
                 {},
             )
 
         # -------------------------------------------------
-        # 8. VEGETARIAN / NON-VEGETARIAN SEARCH
+        # 10. VEGETARIAN / NON-VEGETARIAN SEARCH
         # -------------------------------------------------
 
         non_vegetarian_request = re.search(
@@ -421,7 +616,6 @@ class OfflineLLM:
         )
 
         if non_vegetarian_request:
-
             return _call(
                 "lookup_menu",
                 {
@@ -431,7 +625,6 @@ class OfflineLLM:
             )
 
         if vegetarian_request:
-
             return _call(
                 "lookup_menu",
                 {
@@ -441,7 +634,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 9. FOOD SEARCH BY NAME
+        # 11. FOOD SEARCH BY NAME
         # -------------------------------------------------
 
         food_search = re.search(
@@ -457,11 +650,9 @@ class OfflineLLM:
         )
 
         if food_search:
-
             query = food_search.group(1).strip(" .?!")
 
             if query:
-
                 return _call(
                     "lookup_menu",
                     {
@@ -471,7 +662,7 @@ class OfflineLLM:
                 )
 
         # -------------------------------------------------
-        # 10. DIRECT FOOD SEARCH
+        # 12. DIRECT FOOD SEARCH
         # -------------------------------------------------
 
         direct_food = re.search(
@@ -484,7 +675,6 @@ class OfflineLLM:
         )
 
         if direct_food:
-
             query = direct_food.group(1).strip(" .?!")
 
             excluded_terms = [
@@ -502,7 +692,6 @@ class OfflineLLM:
                 term in query.lower()
                 for term in excluded_terms
             ):
-
                 return _call(
                     "lookup_menu",
                     {
@@ -512,7 +701,7 @@ class OfflineLLM:
                 )
 
         # -------------------------------------------------
-        # 11. FEEDBACK ANALYSIS
+        # 13. FEEDBACK ANALYSIS
         # -------------------------------------------------
 
         analysis_request = any(
@@ -552,7 +741,6 @@ class OfflineLLM:
         )
 
         if analysis_request:
-
             return _call(
                 "analyze_feedback",
                 {
@@ -562,7 +750,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 12. WEEKLY MENU GENERATION
+        # 14. WEEKLY MENU GENERATION
         # -------------------------------------------------
 
         weekly_menu_request = any(
@@ -589,14 +777,13 @@ class OfflineLLM:
         )
 
         if weekly_menu_request:
-
             return _call(
                 "generate_weekly_menu",
                 {},
             )
 
         # -------------------------------------------------
-        # 13. TENANT FEEDBACK LOOKUP
+        # 15. TENANT FEEDBACK LOOKUP
         # -------------------------------------------------
 
         feedback_request = any(
@@ -610,7 +797,6 @@ class OfflineLLM:
         )
 
         if feedback_request:
-
             return _call(
                 "lookup_feedback",
                 {
@@ -623,7 +809,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 14. TODAY'S OR DAILY FOOD MENU
+        # 16. TODAY'S OR DAILY FOOD MENU
         # -------------------------------------------------
 
         menu_request = any(
@@ -637,7 +823,6 @@ class OfflineLLM:
         )
 
         if menu_request:
-
             return _call(
                 "lookup_menu",
                 {
@@ -650,7 +835,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 15. GENERIC RECORD LOOKUP
+        # 17. GENERIC RECORD LOOKUP
         # -------------------------------------------------
 
         found = re.search(
@@ -660,7 +845,6 @@ class OfflineLLM:
         )
 
         if found:
-
             return _call(
                 "lookup_record",
                 {
@@ -669,7 +853,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 16. GENERAL FOOD CONVERSATION
+        # 18. GENERAL FOOD CONVERSATION
         # -------------------------------------------------
 
         positive_food_words = [
@@ -682,7 +866,6 @@ class OfflineLLM:
         ]
 
         if any(word in lower for word in positive_food_words):
-
             return AIMessage(
                 content=(
                     "That's great to hear! I'm glad you enjoyed "
@@ -703,7 +886,6 @@ class OfflineLLM:
         ]
 
         if any(word in lower for word in negative_food_words):
-
             return AIMessage(
                 content=(
                     "I'm sorry to hear that you didn't enjoy "
@@ -714,7 +896,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 17. GREETING
+        # 19. GREETING
         # -------------------------------------------------
 
         if re.search(
@@ -724,7 +906,6 @@ class OfflineLLM:
             "good morning",
             "good evening",
         ]:
-
             return AIMessage(
                 content=(
                     "Hello! Welcome to the PG Food Menu Assistant. "
@@ -734,7 +915,7 @@ class OfflineLLM:
             )
 
         # -------------------------------------------------
-        # 18. GENERAL HELP
+        # 20. GENERAL HELP
         # -------------------------------------------------
 
         return AIMessage(
@@ -751,11 +932,16 @@ class OfflineLLM:
                 "8. Find the lowest-rated meals.\n"
                 "9. Suggest menu improvements based on feedback.\n"
                 "10. Generate a weekly menu using tenant feedback.\n"
-                "11. Submit feedback (requires approval).\n"
-                "12. Send a message (requires approval)."
+                "11. Search PG guidelines and documents.\n"
+                "12. Submit feedback (requires approval).\n"
+                "13. Send a message (requires approval)."
             )
         )
 
+
+# ---------------------------------------------------------
+# TOOL CALL HELPER
+# ---------------------------------------------------------
 
 def _call(name: str, args: dict) -> AIMessage:
     """Create a tool-call AI message."""
@@ -772,6 +958,10 @@ def _call(name: str, args: dict) -> AIMessage:
         ],
     )
 
+
+# ---------------------------------------------------------
+# GROQ + OFFLINE FALLBACK
+# ---------------------------------------------------------
 
 class FallbackLLM:
     """Uses Groq first and switches to OfflineLLM if Groq fails."""
@@ -813,14 +1003,11 @@ class FallbackLLM:
     def invoke(self, messages):
 
         if self.primary is not None:
-
             try:
                 return self.primary.invoke(messages)
 
             except Exception as e:
-
                 print(f"\nGroq request failed: {e}")
-
                 print(
                     "Switching to OfflineLLM for the remaining session."
                 )
@@ -830,19 +1017,20 @@ class FallbackLLM:
         return self.fallback.invoke(messages)
 
 
+# ---------------------------------------------------------
+# LLM INITIALIZATION
+# ---------------------------------------------------------
+
 def get_llm():
     """Initialize Groq with automatic OfflineLLM fallback."""
 
     model = os.getenv("LLM_MODEL", "").strip()
 
     if not model:
-
         print("Using OfflineLLM.")
-
         return OfflineLLM()
 
     try:
-
         from langchain.chat_models import init_chat_model
 
         llm = init_chat_model(
@@ -859,7 +1047,6 @@ def get_llm():
         )
 
     except Exception as e:
-
         print(f"Groq initialization failed: {e}")
         print("Switching to OfflineLLM.")
 

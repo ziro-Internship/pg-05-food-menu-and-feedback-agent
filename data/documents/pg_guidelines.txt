@@ -1,1 +1,51 @@
-PG residents can submit food feedback daily. 
+
+PG FOOD FEEDBACK GUIDELINES
+
+1. Eligibility
+- Only active PG residents can submit food feedback.
+- Residents should provide their valid Resident ID.
+
+2. Feedback Information
+- Feedback must be associated with the correct daily menu.
+- Residents must provide a rating from 1 to 5.
+- A rating of 1 means very poor.
+- A rating of 5 means excellent.
+- Residents can add a short comment describing their food experience.
+- Feedback should relate to the selected meal and menu.
+
+3. Feedback Submission
+- Residents can submit food feedback daily.
+- The system should collect all required information before submission.
+- The system must ask for explicit user approval before submitting feedback.
+- Feedback must not be reported as successfully submitted until the submission tool confirms success.
+
+4. Feedback Accuracy
+- Use the correct Resident ID and daily menu ID.
+- Do not invent ratings, comments, or resident details.
+- Do not submit duplicate or incomplete feedback.
+- Keep comments clear and relevant to the meal.
+
+5. Feedback Analysis
+- Feedback ratings and comments can be used to understand resident satisfaction.
+- Managers can review feedback trends and identify common complaints.
+- Feedback insights can help improve future meal planning.
+
+ 6. Weekly Menu Planning and Approval
+
+- The system can generate a proposed weekly menu based on resident feedback, food preferences, and previous meal ratings.
+- The weekly menu must cover breakfast, lunch, and dinner for seven days.
+- The generated weekly menu is only a proposal and must not be treated as an approved menu.
+- The mess in-charge or authorized PG manager must review the proposed weekly menu.
+- The system must obtain explicit approval from the authorized person before publishing or broadcasting the weekly menu.
+- If changes are requested, the system must update the proposal and submit it for approval again.
+- The system must not automatically broadcast an unapproved weekly menu.
+- The system must confirm successful broadcasting only after the broadcasting operation returns a success response.
+- Residents should receive the weekly menu only after authorized approval.
+
+7. Menu Broadcasting and Safety
+
+- Only authorized PG management personnel can approve the weekly menu.
+- The system must not claim that a menu has been published unless publishing is successful.
+- Rejected or pending menus must not be broadcast.
+- The system should preserve the approved menu details when broadcasting.
+- Any changes to an already approved menu must go through the approval process again.
