@@ -54,6 +54,7 @@ DOCUMENT_QUERY_PATTERNS = (
     r"\brules?\b",
     r"\bregulations?\b",
     r"\bprocedures?\b",
+    r"\b(?:approval|permission|authorization)\b",
     r"\brequirements?\b",
     r"\beligibility\b",
     r"\bterms?\s+and\s+conditions\b",
