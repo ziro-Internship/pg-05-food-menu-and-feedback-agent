@@ -13,6 +13,19 @@ from app.llm import get_llm
 from app.tools import TOOLS, NEEDS_APPROVAL
 
 
+def same_action(first, second):
+    """Verify that the approved action matches the pending tool call."""
+    if not isinstance(first, dict) or not isinstance(second, dict):
+        return False
+
+    return (
+        bool(first.get("id"))
+        and first.get("id") == second.get("id")
+        and first.get("name") == second.get("name")
+        and first.get("args") == second.get("args")
+    )
+
+
 def build_graph(llm=None, checkpointer=None):
 
     prompt_path = Path(__file__).parent / "prompts" / "system.md"
@@ -46,7 +59,6 @@ def build_graph(llm=None, checkpointer=None):
 
         return END
 
-    # Check whether a tool requires human approval.
     def approval(state: AgentState):
 
         last = state["messages"][-1]
@@ -57,23 +69,26 @@ def build_graph(llm=None, checkpointer=None):
             if call["name"] in NEEDS_APPROVAL
         ]
 
-        # No risky tools: allow normal tool execution.
         if not risky_calls:
             return {
                 "pending_action": None,
                 "approved": True,
             }
 
-        # A human has approved the pending action.
-        if state.get("approved") is True:
+        current_action = risky_calls[0]
+        pending_action = state.get("pending_action")
+
+        if (
+            state.get("approved") is True
+            and same_action(pending_action, current_action)
+        ):
             return {
                 "pending_action": None,
                 "approved": True,
             }
 
-        # Wait for approval through the API.
         return {
-            "pending_action": risky_calls[0],
+            "pending_action": current_action,
             "approved": False,
         }
 
@@ -81,10 +96,8 @@ def build_graph(llm=None, checkpointer=None):
         if state.get("approved") is True:
             return "tools"
 
-        # Stop here until the human approves.
         return END
 
-    # Reset approval after tool execution.
     tool_node = ToolNode(TOOLS)
 
     def execute_tools(state: AgentState):

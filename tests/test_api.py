@@ -1,3 +1,4 @@
+
 from fastapi.testclient import TestClient
 
 import app.api as api_module
@@ -10,27 +11,120 @@ api_module.graph = build_graph(llm=OfflineLLM())
 client = TestClient(api_module.app)
 
 
+def create_pending_action(thread_id):
+    response = client.post(
+        "/chat",
+        json={
+            "thread_id": thread_id,
+            "message": "send Asha: meeting at 5",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["pending_action"]["name"] == "send_message"
+
+
 def test_health():
     assert client.get("/health").json() == {"ok": True}
 
 
 def test_chat_and_approve():
-    r = client.post(
-        "/chat",
-        json={
-            "thread_id": "api1",
-            "message": "send Asha: meeting at 5"
-        }
-    ).json()
+    create_pending_action("api1")
 
-    assert r["pending_action"]["name"] == "send_message"
-
-    r = client.post(
+    response = client.post(
         "/approve",
         json={
             "thread_id": "api1",
-            "approve": True
-        }
-    ).json()
+            "approve": True,
+        },
+    )
 
-    assert "(demo) message to Asha" in r["reply"]
+    assert response.status_code == 200
+    assert "(demo) message to Asha" in response.json()["reply"]
+    assert response.json()["pending_action"] is None
+
+
+def test_reject_action():
+    create_pending_action("api2")
+
+    response = client.post(
+        "/approve",
+        json={
+            "thread_id": "api2",
+            "approve": False,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["pending_action"] is None
+    assert response.json()["reply"] == "Okay, I won't do that."
+
+
+def test_approval_without_pending_action():
+    response = client.post(
+        "/approve",
+        json={
+            "thread_id": "unknown-thread",
+            "approve": True,
+        },
+    )
+
+    assert response.status_code == 409
+
+
+def test_approval_cannot_be_reused():
+    create_pending_action("api3")
+
+    first = client.post(
+        "/approve",
+        json={
+            "thread_id": "api3",
+            "approve": True,
+        },
+    )
+
+    assert first.status_code == 200
+
+    second = client.post(
+        "/approve",
+        json={
+            "thread_id": "api3",
+            "approve": True,
+        },
+    )
+
+    assert second.status_code == 409
+
+
+def test_modified_pending_action_is_rejected():
+    create_pending_action("api4")
+
+    config = {
+        "configurable": {
+            "thread_id": "api4"
+        }
+    }
+
+    snapshot = api_module.graph.get_state(config)
+    pending = snapshot.values["pending_action"]
+
+    modified = dict(pending)
+    modified["args"] = {
+        **pending["args"],
+        "message": "different unauthorized message",
+    }
+
+    api_module.graph.update_state(
+        config,
+        {"pending_action": modified},
+    )
+
+    response = client.post(
+        "/approve",
+        json={
+            "thread_id": "api4",
+            "approve": True,
+        },
+    )
+
+    assert response.status_code == 409

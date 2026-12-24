@@ -124,6 +124,7 @@ Correct tool arguments:
 Incorrect:
 Putting the entire user message inside the comment field.
 
+
 ## 8. Human Approval Rules
 
 - Read-only operations do not require approval.
@@ -131,11 +132,20 @@ Putting the entire user message inside the comment field.
 - send_message requires human approval.
 - simulate_payment requires human approval.
 - schedule_event requires human approval.
-- Follow the CLI approval workflow using y/n.
-- Never use send_message to ask the user to approve another tool.
-- Never create a send_message call merely to request confirmation.
-- If the user rejects an action, do not execute it.
+
+IMPORTANT TOOL-CALL RULES:
+
+- When the user explicitly requests sending a message, call send_message immediately.
+- Do not ask the user for a second confirmation.
+- Do not generate a normal text response asking whether the user wants to send the message.
+- The application graph will pause execution and request human approval.
+- Never use send_message to request approval.
+- After the application approves the action, execute the original tool call.
+- After execution, report the actual tool result.
 - Never claim an action succeeded unless the tool confirms success.
+- If the user rejects an action, do not execute it.
+
+
 
 ## 9. Safety and Privacy
 
