@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Food Menu & Feedback Agent</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+        }
+
+        #chat {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user {
+            background: #dbeafe;
+            text-align: right;
+        }
+
+        .agent {
+            background: #dcfce7;
+            text-align: left;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #approval {
+            margin-top: 15px;
+        }
+
+        .approval-box {
+            background: #fff7ed;
+            padding: 15px;
+            border: 1px solid #fed7aa;
+            border-radius: 10px;
+        }
+
+        .reject {
+            background: #dc2626;
+            margin-left: 8px;
+        }
+
+        .status {
+            color: #64748b;
+            font-size: 13px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Food Menu & Feedback Agent</h2>
+
+    <p class="subtitle">
+        Your Personal PG Food Assistant
+    </p>
+
+    <div id="chat" aria-live="polite">
+        <div class="message agent">
+            Hello! Welcome to your PG Food Assistant.
+
+            You can ask me about:
+            - Today's food menu
+            - Breakfast, lunch and dinner
+            - Food feedback
+            - Food preferences
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input
+            type="text"
+            id="message"
+            placeholder="Ask about today's menu..."
+            autocomplete="off"
+        >
+
+        <button id="sendButton" onclick="sendMessage()">
+            Send
+        </button>
+    </div>
+
+    <div id="approval"></div>
+
+    <p class="status" id="status">
+        Connected to Food Menu Agent
+    </p>
+
+</div>
+
+<script>
+
+    const API_URL = window.location.origin;
+    const threadId = "day12-webchat";
+
+    let pendingApproval = false;
+
+    function addMessage(text, sender) {
+
+        const chat = document.getElementById("chat");
+
+        const div = document.createElement("div");
+
+        div.className = "message " + sender;
+
+        div.textContent = text;
+
+        chat.appendChild(div);
+
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function sendMessage() {
+
+        const input = document.getElementById("message");
+
+        const sendButton = document.getElementById("sendButton");
+
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        addMessage(message, "user");
+
+        input.value = "";
+
+        sendButton.disabled = true;
+
+        document.getElementById("status").textContent =
+            "Agent is thinking...";
+
+        try {
+
+            const response = await fetch(API_URL + "/chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    thread_id: threadId,
+                    message: message
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Chat request failed");
+            }
+
+            addMessage(data.reply, "agent");
+
+            showApproval(data.pending_action);
+
+            document.getElementById("status").textContent =
+                "Connected to Food Menu Agent";
+
+        } catch (error) {
+
+            addMessage("Error: " + error.message, "agent");
+
+            document.getElementById("status").textContent =
+                "Connection error";
+
+        } finally {
+
+            sendButton.disabled = false;
+
+            input.focus();
+        }
+    }
+
+    function showApproval(pendingAction) {
+
+        const approval = document.getElementById("approval");
+
+        approval.innerHTML = "";
+
+        pendingApproval = Boolean(pendingAction);
+
+        if (!pendingApproval) return;
+
+        const box = document.createElement("div");
+
+        box.className = "approval-box";
+
+        const message = document.createElement("p");
+
+        message.textContent =
+            "An action is waiting for your approval.";
+
+        const approveButton = document.createElement("button");
+
+        approveButton.textContent = "Approve";
+
+        approveButton.onclick = () => handleApproval(true);
+
+        const rejectButton = document.createElement("button");
+
+        rejectButton.textContent = "Reject";
+
+        rejectButton.className = "reject";
+
+        rejectButton.onclick = () => handleApproval(false);
+
+        box.appendChild(message);
+
+        box.appendChild(approveButton);
+
+        box.appendChild(rejectButton);
+
+        approval.appendChild(box);
+    }
+
+    async function handleApproval(approve) {
+
+        if (!pendingApproval) return;
+
+        const buttons =
+            document.querySelectorAll("#approval button");
+
+        buttons.forEach(button => button.disabled = true);
+
+        try {
+
+            const response = await fetch(API_URL + "/approve", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    thread_id: threadId,
+                    approve: approve
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Approval failed");
+            }
+
+            addMessage(data.reply, "agent");
+
+            showApproval(data.pending_action);
+
+        } catch (error) {
+
+            addMessage(
+                "Approval error: " + error.message,
+                "agent"
+            );
+
+            buttons.forEach(button => button.disabled = false);
+        }
+    }
+
+    document.getElementById("message")
+        .addEventListener("keydown", function(event) {
+
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+
+        });
+
+</script>
+
+</body>
+</html>
