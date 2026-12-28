@@ -428,19 +428,18 @@ def submit_feedback(
     """
     Submit feedback after user approval.
 
-    If daily_menu_id is not provided, resolve it
-    automatically using menu_date and meal_type.
-
-    Only active residents can submit feedback.
+    Validates resident, rating, comment and menu.
+    Prevents duplicate feedback for the same resident and menu.
+    Saves feedback safely to food_feedback.csv.
     """
 
-    resident_id = (resident_id or "").strip()
-    daily_menu_id = (daily_menu_id or "").strip()
-    menu_date = (menu_date or "").strip()
-    meal_type = (meal_type or "").strip()
-    comment = (comment or "").strip()
+    resident_id = str(resident_id or "").strip()
+    daily_menu_id = str(daily_menu_id or "").strip()
+    menu_date = str(menu_date or "").strip()
+    meal_type = str(meal_type or "").strip()
+    comment = str(comment or "").strip()
 
-    # Validate required fields.
+    # 1. Validate required fields.
     if not resident_id:
         return _json({
             "status": "error",
@@ -453,13 +452,22 @@ def submit_feedback(
             "message": "Feedback comment is required."
         })
 
-    # Validate rating.
+    # 2. Validate rating.
     try:
-        rating = int(rating)
+        if isinstance(rating, bool):
+            raise ValueError
+
+        numeric_rating = float(rating)
+
+        if not numeric_rating.is_integer():
+            raise ValueError
+
+        rating = int(numeric_rating)
+
     except (ValueError, TypeError):
         return _json({
             "status": "error",
-            "message": "Rating must be an integer between 1 and 5."
+            "message": "Rating must be a whole number between 1 and 5."
         })
 
     if rating < 1 or rating > 5:
@@ -468,17 +476,18 @@ def submit_feedback(
             "message": "Rating must be between 1 and 5."
         })
 
-    # Validate date if provided.
+    # 3. Validate menu date.
     if menu_date and _valid_date(menu_date) is None:
         return _json({
             "status": "error",
             "message": "Invalid menu date. Use YYYY-MM-DD format."
         })
 
+    # 4. Load resident and menu records.
     residents = _read_csv("residents.csv")
     menus = _read_csv("daily_menus.csv")
 
-    # Find resident.
+    # 5. Validate resident.
     resident = next(
         (
             r for r in residents
@@ -493,7 +502,6 @@ def submit_feedback(
             "message": "Resident ID not found."
         })
 
-    # Only active residents can submit feedback.
     resident_status = resident.get(
         "status", ""
     ).strip().lower()
@@ -504,7 +512,7 @@ def submit_feedback(
             "message": "Inactive residents cannot submit feedback."
         })
 
-    # Resolve daily_menu_id automatically when missing.
+    # 6. Resolve menu ID if it was not supplied.
     if not daily_menu_id:
 
         if not menu_date or not meal_type:
@@ -523,7 +531,7 @@ def submit_feedback(
             == meal_type.lower()
         ]
 
-        if len(matching_menus) == 0:
+        if not matching_menus:
             return _json({
                 "status": "error",
                 "message": (
@@ -540,9 +548,11 @@ def submit_feedback(
                 )
             })
 
-        daily_menu_id = matching_menus[0].get("id", "").strip()
+        daily_menu_id = matching_menus[0].get(
+            "id", ""
+        ).strip()
 
-    # Validate menu ID.
+    # 7. Validate selected menu.
     selected_menu = next(
         (
             menu for menu in menus
@@ -557,29 +567,33 @@ def submit_feedback(
             "message": "Daily menu ID not found."
         })
 
-    # Ensure supplied date and meal match the selected menu.
-    if menu_date and selected_menu.get(
+    # 8. Verify date and meal type.
+    selected_date = selected_menu.get(
         "menu_date", ""
-    ).strip() != menu_date:
+    ).strip()
+
+    selected_meal = selected_menu.get(
+        "meal_type", ""
+    ).strip()
+
+    if menu_date and selected_date != menu_date:
         return _json({
             "status": "error",
             "message": "Menu date does not match the daily menu ID."
         })
 
-    if meal_type and selected_menu.get(
-        "meal_type", ""
-    ).strip().lower() != meal_type.lower():
+    if meal_type and selected_meal.lower() != meal_type.lower():
         return _json({
             "status": "error",
             "message": "Meal type does not match the daily menu ID."
         })
 
-    # Prepare feedback CSV.
+    # 9. Load existing feedback.
     file_path = DATA_DIR / "food_feedback.csv"
+
     feedback_records = _read_csv("food_feedback.csv")
 
-    # Prevent duplicate feedback from the same resident
-    # for the same daily menu.
+    # 10. Prevent duplicate feedback.
     duplicate_feedback = any(
         feedback.get("resident_id", "").strip() == resident_id
         and feedback.get("daily_menu_id", "").strip() == daily_menu_id
@@ -595,23 +609,27 @@ def submit_feedback(
             )
         })
 
-    existing_ids = [
-        feedback.get("id", "")
-        for feedback in feedback_records
-    ]
-
+    # 11. Generate the next unique feedback ID.
     numeric_ids = []
 
-    for feedback_id in existing_ids:
-        match = re.search(r"(\d+)$", feedback_id)
+    for feedback in feedback_records:
+
+        feedback_id = feedback.get("id", "").strip()
+
+        match = re.fullmatch(
+            r"FB(\d+)",
+            feedback_id,
+            re.IGNORECASE
+        )
 
         if match:
             numeric_ids.append(int(match.group(1)))
 
     next_id = max(numeric_ids, default=0) + 1
+
     feedback_id = f"FB{next_id:04d}"
 
-    # Create feedback record.
+    # 12. Create feedback record.
     new_feedback = {
         "id": feedback_id,
         "resident_id": resident_id,
@@ -621,6 +639,7 @@ def submit_feedback(
         "feedback_date": date.today().isoformat(),
     }
 
+    # 13. Define CSV columns.
     fieldnames = [
         "id",
         "resident_id",
@@ -630,25 +649,42 @@ def submit_feedback(
         "feedback_date",
     ]
 
-    file_exists = file_path.exists()
-
-    with open(
-        file_path,
-        "a",
-        encoding="utf-8-sig",
-        newline="",
-    ) as file:
-
-        writer = csv.DictWriter(
-            file,
-            fieldnames=fieldnames,
+    # 14. Save feedback.
+    try:
+        file_path.parent.mkdir(
+            parents=True,
+            exist_ok=True
         )
 
-        if not file_exists or file_path.stat().st_size == 0:
-            writer.writeheader()
+        file_exists = (
+            file_path.exists()
+            and file_path.stat().st_size > 0
+        )
 
-        writer.writerow(new_feedback)
+        with open(
+            file_path,
+            "a",
+            encoding="utf-8",
+            newline=""
+        ) as file:
 
+            writer = csv.DictWriter(
+                file,
+                fieldnames=fieldnames
+            )
+
+            if not file_exists:
+                writer.writeheader()
+
+            writer.writerow(new_feedback)
+
+    except OSError as error:
+        return _json({
+            "status": "error",
+            "message": f"Unable to save feedback: {error}"
+        })
+
+    # 15. Return success response.
     return _json({
         "status": "success",
         "message": "Feedback submitted successfully.",
