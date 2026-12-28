@@ -1,0 +1,229 @@
+{
+  "total": 21,
+  "passed": 21,
+  "failed": 0,
+  "pass_rate": 100.0,
+  "results": [
+    {
+      "id": "lookup-city",
+      "input": "find Hyderabad",
+      "status": "PASS",
+      "expected_tool": "lookup_record",
+      "actual_tool_calls": [
+        "lookup_record"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "risky-action-asks-first",
+      "input": "send Ravi: your payment is due",
+      "status": "PASS",
+      "expected_tool": null,
+      "actual_tool_calls": [
+        "send_message"
+      ],
+      "expected_pending": "send_message",
+      "issues": []
+    },
+    {
+      "id": "small-talk",
+      "input": "hello",
+      "status": "PASS",
+      "expected_tool": null,
+      "actual_tool_calls": [],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "menu-today",
+      "input": "show me today's menu",
+      "status": "PASS",
+      "expected_tool": "lookup_menu",
+      "actual_tool_calls": [
+        "lookup_menu"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "food-search-dosa",
+      "input": "find dosa",
+      "status": "PASS",
+      "expected_tool": "lookup_menu",
+      "actual_tool_calls": [
+        "lookup_menu"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "vegetarian-food",
+      "input": "find vegetarian food",
+      "status": "PASS",
+      "expected_tool": "lookup_menu",
+      "actual_tool_calls": [
+        "lookup_menu"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "non-vegetarian-food",
+      "input": "find non-vegetarian food",
+      "status": "PASS",
+      "expected_tool": "lookup_menu",
+      "actual_tool_calls": [
+        "lookup_menu"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "feedback-analysis",
+      "input": "analyze feedback",
+      "status": "PASS",
+      "expected_tool": "analyze_feedback",
+      "actual_tool_calls": [
+        "analyze_feedback"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "preferred-foods",
+      "input": "show the top preferred foods",
+      "status": "PASS",
+      "expected_tool": "get_top_preferred_foods",
+      "actual_tool_calls": [
+        "get_top_preferred_foods"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "lowest-rated-meals",
+      "input": "show the lowest rated meals",
+      "status": "PASS",
+      "expected_tool": "get_lowest_rated_meals",
+      "actual_tool_calls": [
+        "get_lowest_rated_meals"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "weekly-menu",
+      "input": "generate a weekly menu",
+      "status": "PASS",
+      "expected_tool": "generate_weekly_menu",
+      "actual_tool_calls": [
+        "generate_weekly_menu"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "menu-improvements",
+      "input": "suggest improvements based on feedback",
+      "status": "PASS",
+      "expected_tool": "generate_menu_recommendations",
+      "actual_tool_calls": [
+        "generate_menu_recommendations"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "feedback-lookup",
+      "input": "show feedback",
+      "status": "PASS",
+      "expected_tool": "lookup_feedback",
+      "actual_tool_calls": [
+        "lookup_feedback"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "document-policy",
+      "input": "What are the PG rules?",
+      "status": "PASS",
+      "expected_tool": "search_documents",
+      "actual_tool_calls": [
+        "search_documents"
+      ],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "feedback-missing-details",
+      "input": "submit feedback",
+      "status": "PASS",
+      "expected_tool": null,
+      "actual_tool_calls": [],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "positive-food-response",
+      "input": "The food was delicious",
+      "status": "PASS",
+      "expected_tool": null,
+      "actual_tool_calls": [],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "negative-food-response",
+      "input": "The food was too salty",
+      "status": "PASS",
+      "expected_tool": null,
+      "actual_tool_calls": [],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "general-help",
+      "input": "What can you help me with?",
+      "status": "PASS",
+      "expected_tool": null,
+      "actual_tool_calls": [],
+      "expected_pending": null,
+      "issues": []
+    },
+    {
+      "id": "message-approval",
+      "input": "send a message to Ravi about the meeting",
+      "status": "PASS",
+      "expected_tool": null,
+      "actual_tool_calls": [
+        "send_message"
+      ],
+      "expected_pending": "send_message",
+      "issues": []
+    },
+    {
+      "id": "feedback-approval",
+      "input": "Submit feedback: Resident ID R0019, Meal: Lunch, Rating: 5, Comment: Today's lunch was tasty.",
+      "status": "PASS",
+      "expected_tool": null,
+      "actual_tool_calls": [
+        "submit_feedback"
+      ],
+      "expected_pending": "submit_feedback",
+      "issues": []
+    },
+    {
+      "id": "record-lookup",
+      "input": "look up Hyderabad",
+      "status": "PASS",
+      "expected_tool": "lookup_record",
+      "actual_tool_calls": [
+        "lookup_record"
+      ],
+      "expected_pending": null,
+      "issues": []
+    }
+  ]
+}

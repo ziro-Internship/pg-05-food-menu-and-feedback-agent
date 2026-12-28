@@ -1,13 +1,87 @@
-# Day 14: scripted test conversations. Aim for 20+.
-# Each case: what the user says, and what a good answer must contain (case-insensitive)
-# and/or which tool must be called.
+
+# Day 14: 20+ scripted evaluation conversations
+
 - id: lookup-city
-  say: find Hyderabad
+  say: "find Hyderabad"
   expect_tool: lookup_record
   expect_text: [found]
+
 - id: risky-action-asks-first
   say: "send Ravi: your payment is due"
   expect_pending: send_message
+
 - id: small-talk
-  say: hello
-  expect_text: [look up]
+  say: "hello"
+  expect_text: [hello, assistant]
+
+- id: menu-today
+  say: "show me today's menu"
+  expect_tool: lookup_menu
+
+- id: food-search-dosa
+  say: "find dosa"
+  expect_tool: lookup_menu
+
+- id: vegetarian-food
+  say: "find vegetarian food"
+  expect_tool: lookup_menu
+
+- id: non-vegetarian-food
+  say: "find non-vegetarian food"
+  expect_tool: lookup_menu
+
+- id: feedback-analysis
+  say: "analyze feedback"
+  expect_tool: analyze_feedback
+
+- id: preferred-foods
+  say: "show the top preferred foods"
+  expect_tool: get_top_preferred_foods
+
+- id: lowest-rated-meals
+  say: "show the lowest rated meals"
+  expect_tool: get_lowest_rated_meals
+
+- id: weekly-menu
+  say: "generate a weekly menu"
+  expect_tool: generate_weekly_menu
+
+- id: menu-improvements
+  say: "suggest improvements based on feedback"
+  expect_tool: generate_menu_recommendations
+
+- id: feedback-lookup
+  say: "show feedback"
+  expect_tool: lookup_feedback
+
+- id: document-policy
+  say: "What are the PG rules?"
+  expect_tool: search_documents
+
+- id: feedback-missing-details
+  say: "submit feedback"
+  expect_text: [resident id, rating]
+
+- id: positive-food-response
+  say: "The food was delicious"
+  expect_text: [glad, enjoyed]
+
+- id: negative-food-response
+  say: "The food was too salty"
+  expect_text: [sorry, feedback]
+
+- id: general-help
+  say: "What can you help me with?"
+  expect_text: [pg food menu assistant]
+
+- id: message-approval
+  say: "send a message to Ravi about the meeting"
+  expect_pending: send_message
+
+- id: feedback-approval
+  say: "Submit feedback: Resident ID R0019, Meal: Lunch, Rating: 5, Comment: Today's lunch was tasty."
+  expect_pending: submit_feedback
+
+- id: record-lookup
+  say: "look up Hyderabad"
+  expect_tool: lookup_record

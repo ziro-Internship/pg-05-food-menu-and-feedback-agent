@@ -1072,6 +1072,11 @@ class OfflineLLM:
         # 9. DIRECT FOOD SEARCH
         # -------------------------------------------------
 
+
+        # -------------------------------------------------
+        # 9. DIRECT FOOD SEARCH
+        # -------------------------------------------------
+
         direct_food = re.search(
             r"^(?:please\s+)?"
             r"(?:do you have|is there|find(?: me)?|"
@@ -1098,19 +1103,75 @@ class OfflineLLM:
                 "sentiment",
             ]
 
-            if query and not any(
+            food_terms = [
+                "paneer",
+                "rice",
+                "dosa",
+                "idli",
+                "chapati",
+                "roti",
+                "chicken",
+                "biryani",
+                "dal",
+                "sambar",
+                "curd",
+                "vegetable",
+                "upma",
+                "poha",
+                "fish",
+                "food",
+                "meal",
+                "breakfast",
+                "lunch",
+                "dinner",
+                "paratha",
+                "pulao",
+                "noodles",
+                "pizza",
+                "burger",
+                "egg",
+                "milk",
+                "tea",
+                "coffee",
+            ]
+
+            is_food_search = any(
+                re.search(
+                    rf"\b{re.escape(term)}\b",
+                    query,
+                    re.IGNORECASE,
+                )
+                for term in food_terms
+            )
+
+            is_excluded = any(
                 term in query.lower()
                 for term in excluded_terms
-            ):
+            )
 
-                return _call(
-                    "lookup_menu",
-                    {
-                        "food_name": query,
-                        "limit": 21,
-                    },
-                )
+            if query and not is_excluded:
 
+                if is_food_search:
+
+                    return _call(
+                        "lookup_menu",
+                        {
+                            "food_name": query,
+                            "limit": 21,
+                        },
+                    )
+
+                else:
+
+                    return _call(
+                        "lookup_record",
+                        {
+                            "query": query,
+                        },
+                    )
+
+
+       
         # -------------------------------------------------
         # 10. FEEDBACK ANALYSIS
         # -------------------------------------------------
