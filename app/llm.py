@@ -47,14 +47,19 @@ load_dotenv(BASE_DIR / ".env")
 # =========================================================
 # 2. DOCUMENT QUESTION DETECTION
 # =========================================================
-
 DOCUMENT_QUERY_PATTERNS = (
     r"\bguidelines?\b",
     r"\bpolic(?:y|ies)\b",
     r"\brules?\b",
     r"\bregulations?\b",
     r"\bprocedures?\b",
-    r"\b(?:approval|permission|authorization)\b",
+    r"\bapproval\s+process\b",
+    r"\bapproval\s+policy\b",
+    r"\bwho\s+can\s+approve\b",
+    r"\bwho\s+is\s+authorized\b",
+    r"\brequires?\s+approval\b",
+    r"\bpermission\s+policy\b",
+    r"\bauthorization\s+process\b",
     r"\brequirements?\b",
     r"\beligibility\b",
     r"\bterms?\s+and\s+conditions\b",
@@ -275,20 +280,37 @@ def _extract_requested_date(text: str) -> str:
 # =========================================================
 
 def _extract_meal_type(text: str) -> str:
-    """Extract breakfast, lunch or dinner."""
+    """Extract a meal type only when exactly one is requested.
 
-    for meal in [
+    If the user requests multiple meals, return an empty
+    string so lookup_menu can retrieve all meals.
+
+    Examples:
+    - Breakfast menu -> Breakfast
+    - Lunch menu -> Lunch
+    - Dinner menu -> Dinner
+    - Breakfast, lunch and dinner -> ""
+    - Today's menu -> ""
+    """
+
+    meals = [
         "breakfast",
         "lunch",
         "dinner",
-    ]:
+    ]
 
+    detected_meals = [
+        meal
+        for meal in meals
         if re.search(
             rf"\b{meal}\b",
             text,
             re.IGNORECASE,
-        ):
-            return meal.title()
+        )
+    ]
+
+    if len(detected_meals) == 1:
+        return detected_meals[0].title()
 
     return ""
 
@@ -360,7 +382,8 @@ def _detect_intent(text: str) -> str:
 
     # Feedback submission or food feedback.
     if re.search(
-        r"\b(submit|add|give|record)\s+(?:my\s+)?feedback\b",
+        r"\b(?:submit|add|give|record|send)\s+"
+        r"(?:(?:my|food)\s+)*feedback\b",
         lower,
     ):
         return "food_feedback"
@@ -435,7 +458,8 @@ def _requires_tool(
         # conversations, but actual data requests need tools.
 
         if re.search(
-            r"\b(submit|add|give|record)\s+(?:my\s+)?feedback\b",
+            r"\b(?:submit|add|give|record|send)\s+"
+            r"(?:(?:my|food)\s+)*feedback\b",
             lower,
         ):
             return True
@@ -737,8 +761,8 @@ class OfflineLLM:
 
         submit_request = bool(
             re.search(
-                r"\b(?:submit|add|give|record)\s+"
-                r"(?:my\s+)?feedback\b",
+                r"\b(?:submit|add|give|record|send)\s+"
+                r"(?:(?:my|food)\s+)*feedback\b",
                 lower,
             )
         )

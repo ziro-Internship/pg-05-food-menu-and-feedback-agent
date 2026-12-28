@@ -126,7 +126,7 @@ def chat(body: ChatIn):
         raise HTTPException(
             status_code=500,
             detail=f"Agent execution failed: {str(exc)}",
-        )
+        ) from exc
 
     return {
         "reply": get_response(out.get("messages", [])),
@@ -163,7 +163,6 @@ def approve(body: ApproveIn):
         }
     }
 
-    # Read current graph state.
     snapshot = graph.get_state(config)
 
     if not snapshot or not snapshot.values:
@@ -173,8 +172,6 @@ def approve(body: ApproveIn):
         )
 
     values = snapshot.values
-
-    # Get pending action.
     pending = values.get("pending_action")
 
     if not pending:
@@ -185,7 +182,6 @@ def approve(body: ApproveIn):
 
     messages = values.get("messages", [])
 
-    # Verify exact pending tool call.
     tool_message, matching_call = find_pending_tool_call(
         messages,
         pending,
@@ -225,15 +221,12 @@ def approve(body: ApproveIn):
 
     # ---------------- APPROVE ACTION ----------------
 
-    # Keep only the exact approved tool call.
     approved_message = tool_message.model_copy(
         update={
             "tool_calls": [matching_call]
         }
     )
 
-    # Update graph state.
-    # Clear pending_action so the graph can execute the tool.
     graph.update_state(
         config,
         {
@@ -244,7 +237,6 @@ def approve(body: ApproveIn):
         as_node="approval",
     )
 
-    # Resume graph execution.
     try:
         out = graph.invoke(None, config)
 
@@ -252,12 +244,9 @@ def approve(body: ApproveIn):
         raise HTTPException(
             status_code=500,
             detail=f"Approved action execution failed: {str(exc)}",
-        )
+        ) from exc
 
-    # Extract final response.
-    reply = get_response(
-        out.get("messages", [])
-    )
+    reply = get_response(out.get("messages", []))
 
     return {
         "reply": reply,

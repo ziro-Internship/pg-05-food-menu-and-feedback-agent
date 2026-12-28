@@ -1,4 +1,3 @@
-
 """Database lookup tools for PG food menus and tenant feedback."""
 
 import csv
@@ -420,60 +419,81 @@ def analyze_feedback(
 @tool
 def submit_feedback(
     resident_id: str,
-    daily_menu_id: str,
     rating: int,
     comment: str,
+    daily_menu_id: str = "",
+    menu_date: str = "",
+    meal_type: str = "",
 ):
-    """Submit feedback after the user has approved the submission.
+    """
+    Submit feedback after user approval.
+
+    If daily_menu_id is not provided, resolve it
+    automatically using menu_date and meal_type.
 
     Only active residents can submit feedback.
     """
 
-    if not resident_id or not daily_menu_id:
+    resident_id = (resident_id or "").strip()
+    daily_menu_id = (daily_menu_id or "").strip()
+    menu_date = (menu_date or "").strip()
+    meal_type = (meal_type or "").strip()
+    comment = (comment or "").strip()
+
+    # Validate required fields.
+    if not resident_id:
         return _json({
             "status": "error",
-            "message": (
-                "Resident ID and daily menu ID are required."
-            ),
+            "message": "Resident ID is required."
         })
 
+    if not comment:
+        return _json({
+            "status": "error",
+            "message": "Feedback comment is required."
+        })
+
+    # Validate rating.
     try:
         rating = int(rating)
-
     except (ValueError, TypeError):
         return _json({
             "status": "error",
-            "message": (
-                "Rating must be an integer between 1 and 5."
-            ),
+            "message": "Rating must be an integer between 1 and 5."
         })
 
     if rating < 1 or rating > 5:
         return _json({
             "status": "error",
-            "message": "Rating must be between 1 and 5.",
+            "message": "Rating must be between 1 and 5."
+        })
+
+    # Validate date if provided.
+    if menu_date and _valid_date(menu_date) is None:
+        return _json({
+            "status": "error",
+            "message": "Invalid menu date. Use YYYY-MM-DD format."
         })
 
     residents = _read_csv("residents.csv")
     menus = _read_csv("daily_menus.csv")
 
-    # Find resident by ID.
+    # Find resident.
     resident = next(
         (
             r for r in residents
-            if r.get("id", "").strip() == resident_id.strip()
+            if r.get("id", "").strip() == resident_id
         ),
-        None,
+        None
     )
 
-    # Validate resident existence.
     if resident is None:
         return _json({
             "status": "error",
-            "message": "Resident ID not found.",
+            "message": "Resident ID not found."
         })
 
-    # Validate resident active status.
+    # Only active residents can submit feedback.
     resident_status = resident.get(
         "status", ""
     ).strip().lower()
@@ -481,25 +501,99 @@ def submit_feedback(
     if resident_status != "active":
         return _json({
             "status": "error",
-            "message": (
-                "Inactive residents cannot submit feedback."
-            ),
+            "message": "Inactive residents cannot submit feedback."
         })
 
-    # Validate daily menu existence.
-    menu_exists = any(
-        menu.get("id", "").strip() == daily_menu_id.strip()
-        for menu in menus
+    # Resolve daily_menu_id automatically when missing.
+    if not daily_menu_id:
+
+        if not menu_date or not meal_type:
+            return _json({
+                "status": "error",
+                "message": (
+                    "Provide daily_menu_id or both "
+                    "menu_date and meal_type."
+                )
+            })
+
+        matching_menus = [
+            menu for menu in menus
+            if menu.get("menu_date", "").strip() == menu_date
+            and menu.get("meal_type", "").strip().lower()
+            == meal_type.lower()
+        ]
+
+        if len(matching_menus) == 0:
+            return _json({
+                "status": "error",
+                "message": (
+                    f"No {meal_type} menu found for {menu_date}."
+                )
+            })
+
+        if len(matching_menus) > 1:
+            return _json({
+                "status": "error",
+                "message": (
+                    "Multiple matching menus found. "
+                    "Please provide the daily_menu_id."
+                )
+            })
+
+        daily_menu_id = matching_menus[0].get("id", "").strip()
+
+    # Validate menu ID.
+    selected_menu = next(
+        (
+            menu for menu in menus
+            if menu.get("id", "").strip() == daily_menu_id
+        ),
+        None
     )
 
-    if not menu_exists:
+    if selected_menu is None:
         return _json({
             "status": "error",
-            "message": "Daily menu ID not found.",
+            "message": "Daily menu ID not found."
         })
 
+    # Ensure supplied date and meal match the selected menu.
+    if menu_date and selected_menu.get(
+        "menu_date", ""
+    ).strip() != menu_date:
+        return _json({
+            "status": "error",
+            "message": "Menu date does not match the daily menu ID."
+        })
+
+    if meal_type and selected_menu.get(
+        "meal_type", ""
+    ).strip().lower() != meal_type.lower():
+        return _json({
+            "status": "error",
+            "message": "Meal type does not match the daily menu ID."
+        })
+
+    # Prepare feedback CSV.
     file_path = DATA_DIR / "food_feedback.csv"
     feedback_records = _read_csv("food_feedback.csv")
+
+    # Prevent duplicate feedback from the same resident
+    # for the same daily menu.
+    duplicate_feedback = any(
+        feedback.get("resident_id", "").strip() == resident_id
+        and feedback.get("daily_menu_id", "").strip() == daily_menu_id
+        for feedback in feedback_records
+    )
+
+    if duplicate_feedback:
+        return _json({
+            "status": "error",
+            "message": (
+                "You have already submitted feedback "
+                "for this meal."
+            )
+        })
 
     existing_ids = [
         feedback.get("id", "")
@@ -509,7 +603,6 @@ def submit_feedback(
     numeric_ids = []
 
     for feedback_id in existing_ids:
-
         match = re.search(r"(\d+)$", feedback_id)
 
         if match:
@@ -518,12 +611,13 @@ def submit_feedback(
     next_id = max(numeric_ids, default=0) + 1
     feedback_id = f"FB{next_id:04d}"
 
+    # Create feedback record.
     new_feedback = {
         "id": feedback_id,
-        "resident_id": resident_id.strip(),
-        "daily_menu_id": daily_menu_id.strip(),
+        "resident_id": resident_id,
+        "daily_menu_id": daily_menu_id,
         "rating": rating,
-        "comment": comment.strip(),
+        "comment": comment,
         "feedback_date": date.today().isoformat(),
     }
 
