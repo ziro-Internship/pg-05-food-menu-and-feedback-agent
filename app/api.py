@@ -1,5 +1,5 @@
 
-"""HTTP API for the Food Menu Agent."""
+"""HTTP API for the Food Menu Agent with Langfuse tracing."""
 
 from pathlib import Path
 
@@ -16,6 +16,9 @@ from langchain_core.messages import (
     RemoveMessage,
 )
 
+from langfuse import get_client
+from langfuse.langchain import CallbackHandler
+
 from pydantic import BaseModel, Field
 
 from app.graph import build_graph, same_action
@@ -23,7 +26,30 @@ from app.graph import build_graph, same_action
 
 # ---------------- LOAD ENVIRONMENT ----------------
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+
+# ---------------- INITIALIZE LANGFUSE ----------------
+
+langfuse = get_client()
+langfuse_handler = CallbackHandler()
+
+
+def get_trace_config(thread_id: str, run_name: str):
+    """Create a LangGraph config with Langfuse tracing enabled."""
+
+    return {
+        "configurable": {
+            "thread_id": thread_id
+        },
+        "callbacks": [langfuse_handler],
+        "run_name": run_name,
+        "metadata": {
+            "langfuse_session_id": thread_id,
+            "langfuse_tags": ["food-menu-agent", "fastapi"],
+        },
+    }
 
 
 # ---------------- CREATE FASTAPI APP ----------------
@@ -49,7 +75,6 @@ graph = build_graph()
 
 # ---------------- STATIC FRONTEND ----------------
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 
 app.mount(
@@ -106,11 +131,10 @@ def get_response(messages):
 @app.post("/chat")
 def chat(body: ChatIn):
 
-    config = {
-        "configurable": {
-            "thread_id": body.thread_id
-        }
-    }
+    config = get_trace_config(
+        body.thread_id,
+        "food-menu-chat",
+    )
 
     try:
         out = graph.invoke(
@@ -119,14 +143,18 @@ def chat(body: ChatIn):
                     HumanMessage(content=body.message)
                 ]
             },
-            config,
+            config=config,
         )
 
     except Exception as exc:
+        langfuse.flush()
         raise HTTPException(
             status_code=500,
             detail=f"Agent execution failed: {str(exc)}",
         ) from exc
+
+    finally:
+        langfuse.flush()
 
     return {
         "reply": get_response(out.get("messages", [])),
@@ -157,11 +185,10 @@ def find_pending_tool_call(messages, pending):
 @app.post("/approve")
 def approve(body: ApproveIn):
 
-    config = {
-        "configurable": {
-            "thread_id": body.thread_id
-        }
-    }
+    config = get_trace_config(
+        body.thread_id,
+        "food-menu-approved-action",
+    )
 
     snapshot = graph.get_state(config)
 
@@ -238,13 +265,20 @@ def approve(body: ApproveIn):
     )
 
     try:
-        out = graph.invoke(None, config)
+        out = graph.invoke(
+            None,
+            config=config,
+        )
 
     except Exception as exc:
+        langfuse.flush()
         raise HTTPException(
             status_code=500,
             detail=f"Approved action execution failed: {str(exc)}",
         ) from exc
+
+    finally:
+        langfuse.flush()
 
     reply = get_response(out.get("messages", []))
 
@@ -252,3 +286,12 @@ def approve(body: ApproveIn):
         "reply": reply,
         "pending_action": out.get("pending_action"),
     }
+
+
+# ---------------- SHUTDOWN ----------------
+
+@app.on_event("shutdown")
+def shutdown_event():
+    """Flush any remaining Langfuse events when the API stops."""
+
+    langfuse.flush()

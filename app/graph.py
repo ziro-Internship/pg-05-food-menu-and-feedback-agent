@@ -1,9 +1,13 @@
 
-"""LangGraph workflow with human-in-the-loop approval."""
+"""LangGraph workflow with human-in-the-loop approval and Langfuse tracing."""
 
 from pathlib import Path
 
-from langchain_core.messages import AIMessage, SystemMessage
+from dotenv import load_dotenv
+from langfuse import get_client
+from langfuse.langchain import CallbackHandler
+
+from langchain_core.messages import AIMessage, SystemMessage, HumanMessage
 
 from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import ToolNode
@@ -17,14 +21,7 @@ from app.tools import TOOLS, NEEDS_APPROVAL
 # ---------------- ACTION MATCHING ----------------
 
 def same_action(call, pending):
-    """
-    Verify that a tool call matches the exact pending action.
-
-    Checks:
-    - Tool call ID
-    - Tool name
-    - Tool arguments
-    """
+    """Verify that a tool call matches the exact pending action."""
 
     if not isinstance(call, dict) or not isinstance(pending, dict):
         return False
@@ -90,7 +87,6 @@ def build_graph(llm=None, checkpointer=None):
             if call["name"] in NEEDS_APPROVAL
         ]
 
-        # No sensitive action requires approval.
         if not risky_calls:
             return {
                 "pending_action": None,
@@ -100,8 +96,6 @@ def build_graph(llm=None, checkpointer=None):
         current_action = risky_calls[0]
         pending_action = state.get("pending_action")
 
-        # Verify that the previously approved action
-        # is exactly the action currently being requested.
         if (
             state.get("approved") is True
             and same_action(pending_action, current_action)
@@ -111,7 +105,6 @@ def build_graph(llm=None, checkpointer=None):
                 "approved": True,
             }
 
-        # Wait for human approval.
         return {
             "pending_action": current_action,
             "approved": False,
@@ -169,70 +162,104 @@ def build_graph(llm=None, checkpointer=None):
     )
 
 
-# ---------------- CLI TEST ----------------
+# ---------------- CLI TEST WITH LANGFUSE ----------------
 
 if __name__ == "__main__":
 
-    from dotenv import load_dotenv
-    from langchain_core.messages import HumanMessage
-
     load_dotenv()
+
+    # Initialize Langfuse client.
+    langfuse = get_client()
+
+    # Create Langfuse callback handler.
+    langfuse_handler = CallbackHandler()
 
     graph = build_graph()
 
+    # Add Langfuse tracing to graph execution.
     config = {
         "configurable": {
             "thread_id": "cli"
-        }
+        },
+        "callbacks": [langfuse_handler],
     }
 
-    print("Food Menu & Feedback Agent")
+    print("\nFood Menu & Feedback Agent")
+    print("Langfuse tracing enabled.")
     print("Type a message (Ctrl+C to stop).")
 
-    while True:
+    try:
 
-        user_input = input("\nYou: ")
+        while True:
 
-        out = graph.invoke(
-            {
-                "messages": [
-                    HumanMessage(content=user_input)
-                ]
-            },
-            config,
-        )
+            user_input = input("\nYou: ").strip()
 
-        # Check whether approval is required.
-        if out.get("pending_action"):
-
-            print(
-                "\nNeeds your approval:",
-                out["pending_action"],
-            )
-
-            choice = input("Approve? (y/n): ").strip().lower()
-
-            if choice == "y":
-
-                graph.update_state(
-                    config,
-                    {"approved": True},
-                    as_node="agent",
-                )
-
-                out = graph.invoke(None, config)
-
-            else:
-
-                graph.update_state(
-                    config,
-                    {
-                        "pending_action": None,
-                        "approved": False,
-                    },
-                )
-
-                print("Action rejected. Nothing was executed.")
+            if not user_input:
                 continue
 
-        print("\nAgent:", out["messages"][-1].content)
+            out = graph.invoke(
+                {
+                    "messages": [
+                        HumanMessage(content=user_input)
+                    ]
+                },
+                config=config,
+            )
+
+            # Check whether approval is required.
+            if out.get("pending_action"):
+
+                print(
+                    "\nNeeds your approval:",
+                    out["pending_action"],
+                )
+
+                choice = input(
+                    "Approve? (y/n): "
+                ).strip().lower()
+
+                if choice == "y":
+
+                    graph.update_state(
+                        config,
+                        {"approved": True},
+                        as_node="agent",
+                    )
+
+                    # Resume with the same tracing configuration.
+                    out = graph.invoke(
+                        None,
+                        config=config,
+                    )
+
+                else:
+
+                    graph.update_state(
+                        config,
+                        {
+                            "pending_action": None,
+                            "approved": False,
+                        },
+                    )
+
+                    print(
+                        "Action rejected. Nothing was executed."
+                    )
+
+                    langfuse.flush()
+                    continue
+
+            print("\nAgent:", out["messages"][-1].content)
+
+            # Send pending trace data to Langfuse.
+            langfuse.flush()
+
+    except KeyboardInterrupt:
+
+        print("\nStopping Food Menu & Feedback Agent.")
+
+    finally:
+
+        # Ensure remaining trace data is sent.
+        langfuse.flush()
+        print("Langfuse tracing completed.")

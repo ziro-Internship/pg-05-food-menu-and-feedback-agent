@@ -83,3 +83,40 @@ and all 48 existing automated tests.
 The evaluation suite verifies core functionality,
 tool routing, conversation handling, and approval
 workflow behavior.
+
+
+
+
+## Eval Report v2 – Langfuse Tracing and Validation
+
+**Project:** PG-05 Food Menu & Feedback Agent
+
+**Date:** 31 December 2026
+
+### 1. Test Results
+- Total tests: 48
+- Passed: 48
+- Failed: 0
+- Execution time: 2.90 seconds
+- Status: PASS
+
+### 2. Langfuse Integration
+- Integrated Langfuse tracing into the LangGraph workflow.
+- Added trace monitoring for agent execution.
+- Captured tool execution and workflow activity.
+- Verified Langfuse authentication.
+
+### 3. Evidence
+- `evidence/langfuse-dashboard.png`
+- `evidence/langfuse-trace.png`
+- `evidence/langfuse-tool-execution.png`
+- `evidence/langfuse-authentication.png`
+- `evidence/pytest-results.png`
+
+### 4. Warnings
+Two FastAPI deprecation warnings related to `on_event` were observed. They did not affect test execution.
+
+### 5. Final Status
+48/48 tests passed. Langfuse tracing evidence and test validation screenshots have been collected.
+
+**Overall Status: PASS**
