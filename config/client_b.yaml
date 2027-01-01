@@ -1,0 +1,33 @@
+
+# Day 17 - Client B configuration
+
+client_id: sunrise_hostel
+client_name: Sunrise Student Hostel
+business_type: student_hostel
+city: Bengaluru
+language: en
+timezone: Asia/Kolkata
+contact_hours: "08:00-22:00"
+currency: INR
+
+branding:
+  assistant_name: Sunrise Hostel Food Assistant
+  welcome_message: "Welcome to Sunrise Student Hostel!"
+
+features:
+  menu_lookup: true
+  feedback: true
+  food_preferences: true
+  weekly_reports: false
+  document_search: true
+  payment_status: true
+
+needs_approval:
+  - send_message
+  - submit_feedback
+  - simulate_payment
+  - schedule_event
+
+data:
+  schema_file: DATA_SCHEMA.md
+  isolated_per_client: true

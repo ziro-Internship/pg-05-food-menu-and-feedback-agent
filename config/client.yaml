@@ -1,11 +1,33 @@
-# Day 17: everything that changes from one business to the next lives here, not in code.
-client_name: Demo Client
-business_type: <e.g. college, restaurant, hostel, clinic>
+
+# Day 17 - Client A configuration
+
+client_id: demo_pg
+client_name: Demo PG
+business_type: hostel
 city: Hyderabad
 language: en
 timezone: Asia/Kolkata
 contact_hours: "09:00-21:00"
 currency: INR
-# Actions that always need a human "yes" first
+
+branding:
+  assistant_name: Demo PG Food Assistant
+  welcome_message: "Welcome to Demo PG! How can I help you?"
+
+features:
+  menu_lookup: true
+  feedback: true
+  food_preferences: true
+  weekly_reports: true
+  document_search: true
+  payment_status: true
+
 needs_approval:
   - send_message
+  - submit_feedback
+  - simulate_payment
+  - schedule_event
+
+data:
+  schema_file: DATA_SCHEMA.md
+  isolated_per_client: true
