@@ -1,26 +1,47 @@
-# Agent design (Day 5)
+
+# Agent Design – Food Menu & Feedback Agent
 
 ## Graph
-```
-START -> agent -> (tool call?) -> approval -> tools -> agent -> END
-```
-<Replace with your own diagram: draw.io, Excalidraw or Mermaid.>
+
+The agent uses a LangGraph workflow with conditional routing and human-in-the-loop approval.
+
+See [docs/architecture.md](docs/architecture.md).
 
 ## State
-| Key | What it holds |
+
+| Key | Description |
 |---|---|
-| messages | chat history |
-| pending_action | a risky tool call waiting for approval |
-| approved | set by a human to allow it |
+| messages | Conversation history |
+| pending_action | Risky tool call waiting for approval |
+| approved | Human authorization status |
+
+Defined in `app/state.py`.
 
 ## Tools
-| Tool | What it does | Needs approval? |
-|---|---|---|
-| lookup_record | search the data | no |
-| send_message | contacts a person | yes |
 
-## Human approval points
-<Which actions wait for a person, and why.>
+The application includes database lookup, document retrieval, food search, calendar, messaging, and payment tools.
 
-## What the agent must never do
-<e.g. make up prices, send without approval, share someone else's data.>
+Tool registration is maintained in `app/tools/__init__.py`.
+
+## Human Approval Points
+
+The approval node checks the `NEEDS_APPROVAL` configuration.
+
+Actions requiring authorization are held until a human approves them.
+
+The system validates that the approved tool call matches the original pending action.
+
+## What the Agent Must Never Do
+
+- Execute protected actions without required approval.
+- Execute a modified pending action.
+- Reuse an approval for another action.
+- Accept invalid feedback ratings.
+- Accept duplicate resident feedback.
+- Allow inactive residents to submit feedback.
+- Expose API keys or sensitive configuration.
+
+## Memory and Observability
+
+- LangGraph MemorySaver maintains conversation checkpoints.
+- Langfuse callback integration provides CLI execution tracing.
