@@ -1,6 +1,7 @@
 
 """HTTP API for the Food Menu Agent with Langfuse tracing."""
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -52,9 +53,29 @@ def get_trace_config(thread_id: str, run_name: str):
     }
 
 
+# ---------------- APPLICATION LIFESPAN ----------------
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Manage application startup and shutdown.
+
+    Langfuse events are flushed when the application shuts down.
+    """
+
+    try:
+        yield
+
+    finally:
+        langfuse.flush()
+
+
 # ---------------- CREATE FASTAPI APP ----------------
 
-app = FastAPI(title="Food Menu Agent API")
+app = FastAPI(
+    title="Food Menu Agent API",
+    lifespan=lifespan,
+)
 
 
 # ---------------- CORS CONFIGURATION ----------------
@@ -147,7 +168,6 @@ def chat(body: ChatIn):
         )
 
     except Exception as exc:
-        langfuse.flush()
         raise HTTPException(
             status_code=500,
             detail=f"Agent execution failed: {str(exc)}",
@@ -271,7 +291,6 @@ def approve(body: ApproveIn):
         )
 
     except Exception as exc:
-        langfuse.flush()
         raise HTTPException(
             status_code=500,
             detail=f"Approved action execution failed: {str(exc)}",
@@ -286,12 +305,3 @@ def approve(body: ApproveIn):
         "reply": reply,
         "pending_action": out.get("pending_action"),
     }
-
-
-# ---------------- SHUTDOWN ----------------
-
-@app.on_event("shutdown")
-def shutdown_event():
-    """Flush any remaining Langfuse events when the API stops."""
-
-    langfuse.flush()
